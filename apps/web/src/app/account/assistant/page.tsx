@@ -37,16 +37,6 @@ export default async function AssistantPage({
         <h1 id="assistant-heading">Connect my assistant</h1>
         {view.success ? (
           <>
-            <p>
-              This connection covers all your current and future Towers. Your assistant can read
-              goals, protocols, personal notes and measurement definitions, and can add measurements
-              directly or submit them for review.
-            </p>
-            <p>
-              For a tool-enabled assistant, import the{" "}
-              <a href="/assistant-openapi.json">API definition</a> and configure Bearer
-              authentication.
-            </p>
             {result && messages[result] && <p role="status">{messages[result]}</p>}
             <Connect active={view.data.active} />
             {view.data.expires && (

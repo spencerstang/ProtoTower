@@ -603,6 +603,7 @@ export type Database = {
         Args: { tid?: string; operation: string; proposal?: string }
         Returns: Json
       }
+      assistant_due_reminders: { Args: { credential: string }; Returns: Json }
       use_tower_assistant: {
         Args: { credential: string; tid?: string; payload?: Json }
         Returns: Json
