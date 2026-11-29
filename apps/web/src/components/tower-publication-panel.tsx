@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { publicPreviewSchema, type PersonalTower } from "@protostack/tower-engine";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { managePublication } from "@/app/towers/publication-actions";
+import { managePublication, changeInvitation } from "@/app/towers/publication-actions";
 import { TowerGroupSelect } from "./tower-group-select";
 import { PublicTowerPlan } from "./public-tower-plan";
 export async function TowerPublicationPanel({ tower }: { tower: PersonalTower }) {
@@ -12,9 +12,10 @@ export async function TowerPublicationPanel({ tower }: { tower: PersonalTower })
         Sharing is temporarily unavailable.
       </p>
     );
-  const [draft, edition] = await Promise.all([
+  const [draft, edition, invitations] = await Promise.all([
     db.rpc("tower_public_preview", { tid: tower.id }),
     db.from("public_tower_editions").select("id").eq("id", tower.id).maybeSingle(),
+    db.rpc("manage_plan_invitation", { tid: tower.id, op: "list" }),
   ]);
   const plan = publicPreviewSchema.safeParse(draft.data);
   if (edition.error || draft.error || !plan.success)
@@ -81,6 +82,53 @@ export async function TowerPublicationPanel({ tower }: { tower: PersonalTower })
           <p>Add a second protocol to publish this tower.</p>
         )}
       </form>
+      <details id="private-sharing">
+        <summary>Share privately with someone</summary>
+        <p>
+          The recipient signs in with the email you enter and opens Account → Shared with you. They
+          see a copy of the plan below.
+        </p>
+        <h3>{plan.data.title}</h3>
+        <PublicTowerPlan plan={plan.data} />
+        {plan.data.protocols.length >= 2 && (
+          <form action={changeInvitation} className="stacked-form">
+            {fields}
+            <label>
+              Recipient email
+              <input type="email" name="email" required maxLength={254} />
+            </label>
+            <label>
+              <input type="checkbox" required name="confirm" value="true" />
+              Share this copy with the recipient
+            </label>
+            <button className="secondary-action">Create private invitation</button>
+          </form>
+        )}
+        {invitations.error ? (
+          <p>Invitation list unavailable.</p>
+        ) : (
+          Array.isArray(invitations.data) &&
+          invitations.data.map((item) => {
+            if (
+              !item ||
+              typeof item !== "object" ||
+              Array.isArray(item) ||
+              typeof item["id"] !== "string" ||
+              typeof item["email"] !== "string"
+            )
+              return null;
+            return (
+              <form action={changeInvitation} key={item["id"]}>
+                {fields}
+                <input type="hidden" name="invitation" value={item["id"]} />
+                <button className="secondary-action" name="confirm" value="true">
+                  Revoke access for {item["email"]}
+                </button>
+              </form>
+            );
+          })
+        )}
+      </details>
     </section>
   );
 }

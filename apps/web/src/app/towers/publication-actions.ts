@@ -45,3 +45,23 @@ export async function managePublication(form: FormData): Promise<void> {
       "#sharing",
   );
 }
+
+export async function changeInvitation(form: FormData) {
+  const id = towerIdSchema.parse(form.get("towerId"));
+  const invitation = form.get("invitation");
+  const db = await createSupabaseServerClient();
+  const result = await db?.rpc("manage_plan_invitation", {
+    tid: id,
+    op: invitation ? "revoke" : "invite",
+    ...(invitation
+      ? { invitation: towerIdSchema.parse(invitation) }
+      : { email: String(form.get("email") ?? "") }),
+    confirmed: form.get("confirm") === "true",
+  });
+  redirect(
+    "/towers/" +
+      id +
+      (result && !result.error ? "?status=invitation" : "?error=invitation") +
+      "#private-sharing",
+  );
+}

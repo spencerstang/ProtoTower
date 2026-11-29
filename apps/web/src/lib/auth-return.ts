@@ -10,7 +10,7 @@ export const authReturnCookieName = "protostack-auth-return";
 export function parseAuthReturnPath(input: unknown): string | null {
   return typeof input === "string" &&
     (protectedPath.test(input) ||
-      ["/account/assistant", "/oauth/consent"].includes(input) ||
+      ["/account/assistant", "/account/invitations", "/oauth/consent"].includes(input) ||
       featuredPaths.has(input))
     ? input
     : null;

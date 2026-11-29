@@ -30,7 +30,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Select one of the account\u2019s Tower IDs."
+            "description": "Select one of the account’s Tower IDs."
           }
         ],
         "responses": {
@@ -127,7 +127,7 @@
                               },
                               "shape": {
                                 "type": "string",
-                                "description": "All 1\u20135 measurements use rating. The required field indicates whether a response is mandatory."
+                                "description": "All 1–5 measurements use rating. The required field indicates whether a response is mandatory."
                               },
                               "scale": {
                                 "type": ["string", "null"]
@@ -179,7 +179,7 @@
       },
       "post": {
         "operationId": "addMeasurement",
-        "description": "Use save to apply a measurement immediately or propose to leave an optional draft. Use the revision from readTowers. Reuse the same requestId and exact payload for retries. Shape rating is whole numbers 1\u20135. Hours is 0\u201324. An optional unit is supported for number. Reads and writes use rating for 1\u20135 values. Writes also accept the older scale_1_5 spelling.",
+        "description": "Use save to apply a measurement immediately or propose to leave an optional draft. Use the revision from readTowers. Reuse the same requestId and exact payload for retries. Shape rating is whole numbers 1–5. Hours is 0–24. An optional unit is supported for number. Reads and writes use rating for 1–5 values. Writes also accept the older scale_1_5 spelling.",
         "parameters": [
           {
             "in": "query",
@@ -188,7 +188,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Select one of the account\u2019s Tower IDs.",
+            "description": "Select one of the account’s Tower IDs.",
             "required": true
           }
         ],
@@ -577,7 +577,7 @@
                       "note": null,
                       "towerId": "00000000-0000-4000-8000-000000000001",
                       "id": "00000000-0000-4000-8000-000000000003",
-                      "unit": "1\u20135"
+                      "unit": "1–5"
                     }
                   ],
                   "nextCursor": null
@@ -779,7 +779,7 @@
                   "note": null,
                   "towerId": "00000000-0000-4000-8000-000000000001",
                   "id": "00000000-0000-4000-8000-000000000003",
-                  "unit": "1\u20135"
+                  "unit": "1–5"
                 }
               }
             }
@@ -1008,7 +1008,7 @@
                       "note": null,
                       "towerId": "00000000-0000-4000-8000-000000000001",
                       "id": "00000000-0000-4000-8000-000000000003",
-                      "unit": "1\u20135"
+                      "unit": "1–5"
                     }
                   ]
                 }
@@ -1212,7 +1212,7 @@
                   "note": null,
                   "towerId": "00000000-0000-4000-8000-000000000001",
                   "id": "00000000-0000-4000-8000-000000000003",
-                  "unit": "1\u20135"
+                  "unit": "1–5"
                 }
               }
             }
@@ -5729,6 +5729,435 @@
                 "example": {
                   "id": "00000000-0000-4000-8000-000000000001/2026-12-01",
                   "acknowledged": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/sharing/invitations": {
+      "post": {
+        "operationId": "inviteToTower",
+        "x-resource": "invitations",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["id", "email", "createdAt"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "email": "friend@example.test",
+                  "createdAt": "2026-12-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "confirm": {
+                    "const": true
+                  }
+                },
+                "required": ["email", "confirm"],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "friend@example.test",
+                "confirm": true
+              }
+            }
+          }
+        },
+        "description": "Share the current plan with one verified email account. The recipient can open it under Account → Shared with you."
+      },
+      "get": {
+        "operationId": "listTowerInvitations",
+        "x-resource": "invitations",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "email", "createdAt"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["items", "nextCursor"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/sharing/invitations/{childId}": {
+      "delete": {
+        "operationId": "revokeTowerInvitation",
+        "x-resource": "invitations",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "schema": {
+              "const": true
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["id"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/invitations": {
+      "get": {
+        "operationId": "listReceivedPlans",
+        "x-resource": "received_plans",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "plan": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "protocols": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "howTo": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": ["title", "howTo"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "measures": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": ["title", "protocols", "measures"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": ["id", "plan"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["items", "nextCursor"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [],
+                  "nextCursor": null
                 }
               }
             }
