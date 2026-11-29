@@ -44,7 +44,9 @@ export function GET(request: NextRequest): NextResponse {
     response.cookies.set(authIntakeCookieName, createAuthIntakeCookie(type, tokenHash, next), {
       httpOnly: true,
       secure: process.env["APP_ENV"] !== "local",
-      sameSite: "strict",
+      // Webmail starts a cross-site navigation. The clean confirmation GET
+      // needs the staged cookie, and only the same-origin POST redeems it.
+      sameSite: "lax",
       maxAge: 600,
       path: "/auth",
     });

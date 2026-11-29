@@ -35,7 +35,7 @@ test("rendered framework scripts carry the response nonce", async ({ page }) => 
   expect(scriptNonces.every((nonce) => nonce === expectedNonce)).toBe(true);
 });
 
-test("auth intake is private, scanner-safe, and stages only a strict cookie", async ({
+test("auth intake is private, scanner-safe, and stages only a pre-auth cookie", async ({
   request,
 }) => {
   const response = await request.get(`/auth/intake?token_hash=${"a".repeat(64)}&type=email`, {
@@ -48,8 +48,35 @@ test("auth intake is private, scanner-safe, and stages only a strict cookie", as
   const cookie = response.headers()["set-cookie"] ?? "";
   expect(cookie).toContain("protostack-auth-intake=");
   expect(cookie).toContain("HttpOnly");
-  expect(cookie).toContain("SameSite=strict");
+  expect(cookie).toContain("SameSite=lax");
   expect(cookie).not.toMatch(/access_token|refresh_token/u);
+});
+
+test("a sign-in link from webmail reaches confirmation without signing in", async ({
+  page,
+  baseURL,
+}) => {
+  const appOrigin = new URL(baseURL ?? "http://127.0.0.1:3000").origin;
+  const webmail = new URL(appOrigin);
+  webmail.hostname = "localhost";
+  const intake = new URL("/auth/intake", appOrigin);
+  intake.searchParams.set("token_hash", "a".repeat(64));
+  intake.searchParams.set("type", "email");
+
+  await page.route(webmail.href, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<a href="${intake.href.replaceAll("&", "&amp;")}">Open sign-in link</a>`,
+    }),
+  );
+
+  await page.goto(webmail.href);
+  await page.getByRole("link", { name: "Open sign-in link" }).click();
+  await expect(page).toHaveURL(`${appOrigin}/auth/confirm`);
+  await expect(page.getByRole("button", { name: "Confirm sign-in" })).toBeVisible();
+  expect((await page.context().cookies()).some(({ name }) => name.includes("auth-token"))).toBe(
+    false,
+  );
 });
 
 test("protected routes are private and fail closed for anonymous requests", async ({ request }) => {
