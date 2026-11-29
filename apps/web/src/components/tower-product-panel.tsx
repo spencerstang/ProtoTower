@@ -191,7 +191,7 @@ export function TowerProductPanel(props: {
         ) : null}
       </section>
 
-      {tower.metrics.some((metric) => metric.shape === "number" || metric.shape === "text") ? (
+      {tower.metrics.length > 0 ? (
         <section className="measurement-history" aria-labelledby="measurement-history-heading">
           <h2 id="measurement-history-heading">Measurement history</h2>
           {props.measurements === "unavailable" ? (

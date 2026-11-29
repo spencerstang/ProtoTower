@@ -4,9 +4,12 @@ import { redirect } from "next/navigation";
 import { towerIdSchema } from "@protostack/tower-engine";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export async function connect() {
+export async function connect(scopes: string[], days: number) {
   const client = await createSupabaseServerClient();
-  const result = await client?.rpc("manage_tower_assistant", { operation: "connect" });
+  const result = await client?.rpc("set_new_assistant_permissions", {
+    valid_days: days,
+    selected_scopes: scopes,
+  });
   const data = result?.data;
   if (
     !data ||

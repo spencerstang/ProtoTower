@@ -5,3 +5,5 @@ Connect a private assistant under /account/assistant. Store the key in the clien
 - [OpenAPI 3.1](/assistant-openapi.json)
 - [MCP Streamable HTTP](/mcp): authenticated JSON-RPC over POST. Discover tools with tools/list.
 - [Assistant API](/api/v1/assistant): list towers, read one tower, propose or save a measurement definition.
+- [Due check-ins](/api/v1/reminders): schedule a daily private assistant task to call listDueReminders and deliver each stable ID once.
+- Measurement entries: use /api/v1/towers/{towerId}/entries. POST requires Idempotency-Key. Reuse the same key and body when retrying. Use /bulk for an atomic batch. Entry mutations require a matching permission.

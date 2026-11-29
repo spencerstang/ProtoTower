@@ -584,6 +584,24 @@ test("approved assistant discovers new Towers, saves a measurement once and lose
   expect(updated.measurements).toContainEqual(
     expect.objectContaining({ id: receipt.metricId, shape: "rating", scale: "1–5" }),
   );
+  const entries = "/api/v1/towers/" + id + "/entries";
+  const entryHeaders = { ...headers, "Idempotency-Key": crypto.randomUUID() };
+  const reading = { measurementId: receipt.metricId, timestamp: "2026-11-28T12:00:00Z", value: 4 };
+  const logged = await request.post(entries, { headers: entryHeaders, data: reading });
+  expect(logged.status()).toBe(201);
+  const entry = await logged.json();
+  expect(
+    await (await request.post(entries, { headers: entryHeaders, data: reading })).json(),
+  ).toEqual(entry);
+  expect(
+    (
+      await request.post(entries, { headers: entryHeaders, data: { ...reading, value: 3 } })
+    ).status(),
+  ).toBe(409);
+  const history = await request.get(entries, { headers });
+  expect((await history.json()).items).toHaveLength(1);
+  await page.reload();
+  await expect(page.getByRole("row").filter({ hasText: "Practice quality" })).toContainText("4");
   const draft = await request.post(endpoint, {
     headers,
     data: {
