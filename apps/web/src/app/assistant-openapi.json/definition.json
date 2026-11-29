@@ -1332,6 +1332,4349 @@
           }
         }
       }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "getAccount",
+        "x-resource": "me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "plan": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["id", "timeZone", "plan"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "timeZone": "Practice",
+                  "plan": "Practice"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers": {
+      "get": {
+        "operationId": "listTowers",
+        "x-resource": "towers",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "goal": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": ["string", "null"]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": ["active", "archived", "completed"]
+                          }
+                        },
+                        "required": ["id", "name", "goal", "category", "status"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["items", "nextCursor"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createTower",
+        "x-resource": "towers",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "goal": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["active", "archived", "completed"]
+                    },
+                    "description": {
+                      "type": ["string", "null"]
+                    },
+                    "targetDate": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "protocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          },
+                          "startedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "stoppedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "instructions",
+                          "position",
+                          "personalNote",
+                          "startedOn",
+                          "stoppedOn",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "measurements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "unit": {
+                            "type": ["string", "null"]
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "shape": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "target": {},
+                          "frequency": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "unit",
+                          "type",
+                          "shape",
+                          "position",
+                          "target",
+                          "frequency",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "text", "createdAt", "updatedAt"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "libraryProtocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["id", "version", "name", "instructions", "personalNote"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sharing": {
+                      "type": "object",
+                      "properties": {
+                        "public": {
+                          "type": "boolean"
+                        },
+                        "attribution": {
+                          "type": "string",
+                          "enum": ["named", "anonymous"]
+                        }
+                      },
+                      "required": ["public", "attribution"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "goal",
+                    "category",
+                    "status",
+                    "description",
+                    "targetDate",
+                    "createdAt",
+                    "updatedAt",
+                    "protocols",
+                    "measurements",
+                    "notes",
+                    "libraryProtocols",
+                    "sharing"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "goal": "Practice",
+                  "category": null,
+                  "status": "active",
+                  "description": null,
+                  "targetDate": null,
+                  "createdAt": "2026-12-01T12:00:00Z",
+                  "updatedAt": "2026-12-01T12:00:00Z",
+                  "protocols": [],
+                  "measurements": [],
+                  "notes": [],
+                  "libraryProtocols": [],
+                  "sharing": {
+                    "public": true,
+                    "attribution": "named"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "goal": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": ["string", "null"]
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": ["health", "relationships", "money", "skills"]
+                  },
+                  "targetDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["active", "archived", "completed"]
+                  },
+                  "protocols": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "how_to": {
+                          "type": "string"
+                        },
+                        "source_protocol_id": {
+                          "type": ["string", "null"]
+                        },
+                        "source_protocol_version": {
+                          "type": ["integer", "null"]
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "how_to",
+                        "source_protocol_id",
+                        "source_protocol_version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 2,
+                    "maxItems": 20
+                  },
+                  "measurements": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["final", "ongoing", "proxy"]
+                        },
+                        "shape": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "preset_key": {
+                          "type": ["string", "null"]
+                        },
+                        "unit": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["kind", "shape", "label"],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": ["name", "protocols", "measurements"],
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Remember names",
+                "protocols": [
+                  {
+                    "title": "Repeat",
+                    "how_to": "Say the name aloud.",
+                    "source_protocol_id": null,
+                    "source_protocol_version": null
+                  },
+                  {
+                    "title": "Recall",
+                    "how_to": "Recall the name tomorrow.",
+                    "source_protocol_id": null,
+                    "source_protocol_version": null
+                  }
+                ],
+                "measurements": [
+                  {
+                    "kind": "final",
+                    "shape": "scale_1_5",
+                    "label": "Recall rating"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}": {
+      "get": {
+        "operationId": "getTower",
+        "x-resource": "towers",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "goal": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["active", "archived", "completed"]
+                    },
+                    "description": {
+                      "type": ["string", "null"]
+                    },
+                    "targetDate": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "protocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          },
+                          "startedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "stoppedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "instructions",
+                          "position",
+                          "personalNote",
+                          "startedOn",
+                          "stoppedOn",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "measurements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "unit": {
+                            "type": ["string", "null"]
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "shape": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "target": {},
+                          "frequency": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "unit",
+                          "type",
+                          "shape",
+                          "position",
+                          "target",
+                          "frequency",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "text", "createdAt", "updatedAt"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "libraryProtocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["id", "version", "name", "instructions", "personalNote"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sharing": {
+                      "type": "object",
+                      "properties": {
+                        "public": {
+                          "type": "boolean"
+                        },
+                        "attribution": {
+                          "type": "string",
+                          "enum": ["named", "anonymous"]
+                        }
+                      },
+                      "required": ["public", "attribution"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "goal",
+                    "category",
+                    "status",
+                    "description",
+                    "targetDate",
+                    "createdAt",
+                    "updatedAt",
+                    "protocols",
+                    "measurements",
+                    "notes",
+                    "libraryProtocols",
+                    "sharing"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "goal": "Practice",
+                  "category": null,
+                  "status": "active",
+                  "description": null,
+                  "targetDate": null,
+                  "createdAt": "2026-12-01T12:00:00Z",
+                  "updatedAt": "2026-12-01T12:00:00Z",
+                  "protocols": [],
+                  "measurements": [],
+                  "notes": [],
+                  "libraryProtocols": [],
+                  "sharing": {
+                    "public": true,
+                    "attribution": "named"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateTower",
+        "x-resource": "towers",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "goal": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["active", "archived", "completed"]
+                    },
+                    "description": {
+                      "type": ["string", "null"]
+                    },
+                    "targetDate": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "protocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          },
+                          "startedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "stoppedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "instructions",
+                          "position",
+                          "personalNote",
+                          "startedOn",
+                          "stoppedOn",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "measurements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "unit": {
+                            "type": ["string", "null"]
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "shape": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "target": {},
+                          "frequency": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "unit",
+                          "type",
+                          "shape",
+                          "position",
+                          "target",
+                          "frequency",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "text", "createdAt", "updatedAt"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "libraryProtocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["id", "version", "name", "instructions", "personalNote"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sharing": {
+                      "type": "object",
+                      "properties": {
+                        "public": {
+                          "type": "boolean"
+                        },
+                        "attribution": {
+                          "type": "string",
+                          "enum": ["named", "anonymous"]
+                        }
+                      },
+                      "required": ["public", "attribution"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "goal",
+                    "category",
+                    "status",
+                    "description",
+                    "targetDate",
+                    "createdAt",
+                    "updatedAt",
+                    "protocols",
+                    "measurements",
+                    "notes",
+                    "libraryProtocols",
+                    "sharing"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "goal": "Practice",
+                  "category": null,
+                  "status": "active",
+                  "description": null,
+                  "targetDate": null,
+                  "createdAt": "2026-12-01T12:00:00Z",
+                  "updatedAt": "2026-12-01T12:00:00Z",
+                  "protocols": [],
+                  "measurements": [],
+                  "notes": [],
+                  "libraryProtocols": [],
+                  "sharing": {
+                    "public": true,
+                    "attribution": "named"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "goal": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": ["string", "null"]
+                  },
+                  "targetDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["active", "archived", "completed"]
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Practice",
+                "goal": "Practice",
+                "description": null,
+                "targetDate": "2026-12-01",
+                "status": "active"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteTower",
+        "x-resource": "towers",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "schema": {
+              "const": true
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["id"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/archive": {
+      "post": {
+        "operationId": "archiveTower",
+        "x-resource": "archive",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "goal": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["active", "archived", "completed"]
+                    },
+                    "description": {
+                      "type": ["string", "null"]
+                    },
+                    "targetDate": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "protocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          },
+                          "startedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "stoppedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "instructions",
+                          "position",
+                          "personalNote",
+                          "startedOn",
+                          "stoppedOn",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "measurements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "unit": {
+                            "type": ["string", "null"]
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "shape": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "target": {},
+                          "frequency": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "unit",
+                          "type",
+                          "shape",
+                          "position",
+                          "target",
+                          "frequency",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "text", "createdAt", "updatedAt"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "libraryProtocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["id", "version", "name", "instructions", "personalNote"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sharing": {
+                      "type": "object",
+                      "properties": {
+                        "public": {
+                          "type": "boolean"
+                        },
+                        "attribution": {
+                          "type": "string",
+                          "enum": ["named", "anonymous"]
+                        }
+                      },
+                      "required": ["public", "attribution"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "goal",
+                    "category",
+                    "status",
+                    "description",
+                    "targetDate",
+                    "createdAt",
+                    "updatedAt",
+                    "protocols",
+                    "measurements",
+                    "notes",
+                    "libraryProtocols",
+                    "sharing"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "goal": "Practice",
+                  "category": null,
+                  "status": "active",
+                  "description": null,
+                  "targetDate": null,
+                  "createdAt": "2026-12-01T12:00:00Z",
+                  "updatedAt": "2026-12-01T12:00:00Z",
+                  "protocols": [],
+                  "measurements": [],
+                  "notes": [],
+                  "libraryProtocols": [],
+                  "sharing": {
+                    "public": true,
+                    "attribution": "named"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/restore": {
+      "post": {
+        "operationId": "restoreTower",
+        "x-resource": "restore",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "goal": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": ["string", "null"]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["active", "archived", "completed"]
+                    },
+                    "description": {
+                      "type": ["string", "null"]
+                    },
+                    "targetDate": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "protocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          },
+                          "startedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "stoppedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "instructions",
+                          "position",
+                          "personalNote",
+                          "startedOn",
+                          "stoppedOn",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "measurements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "unit": {
+                            "type": ["string", "null"]
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "shape": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "target": {},
+                          "frequency": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "unit",
+                          "type",
+                          "shape",
+                          "position",
+                          "target",
+                          "frequency",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "text", "createdAt", "updatedAt"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "libraryProtocols": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["id", "version", "name", "instructions", "personalNote"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sharing": {
+                      "type": "object",
+                      "properties": {
+                        "public": {
+                          "type": "boolean"
+                        },
+                        "attribution": {
+                          "type": "string",
+                          "enum": ["named", "anonymous"]
+                        }
+                      },
+                      "required": ["public", "attribution"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "goal",
+                    "category",
+                    "status",
+                    "description",
+                    "targetDate",
+                    "createdAt",
+                    "updatedAt",
+                    "protocols",
+                    "measurements",
+                    "notes",
+                    "libraryProtocols",
+                    "sharing"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "goal": "Practice",
+                  "category": null,
+                  "status": "active",
+                  "description": null,
+                  "targetDate": null,
+                  "createdAt": "2026-12-01T12:00:00Z",
+                  "updatedAt": "2026-12-01T12:00:00Z",
+                  "protocols": [],
+                  "measurements": [],
+                  "notes": [],
+                  "libraryProtocols": [],
+                  "sharing": {
+                    "public": true,
+                    "attribution": "named"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/protocols": {
+      "get": {
+        "operationId": "listProtocols",
+        "x-resource": "protocols",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "personalNote": {
+                            "type": ["string", "null"]
+                          },
+                          "startedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "stoppedOn": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "instructions",
+                          "position",
+                          "personalNote",
+                          "startedOn",
+                          "stoppedOn",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["items", "nextCursor"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProtocol",
+        "x-resource": "protocols",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "personalNote": {
+                      "type": ["string", "null"]
+                    },
+                    "startedOn": {
+                      "type": ["string", "null"]
+                    },
+                    "stoppedOn": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "instructions",
+                    "position",
+                    "personalNote",
+                    "startedOn",
+                    "stoppedOn",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "instructions": "Practice",
+                  "position": 1,
+                  "personalNote": null,
+                  "startedOn": null,
+                  "stoppedOn": null,
+                  "createdAt": "2026-12-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "instructions": {
+                    "type": "string"
+                  }
+                },
+                "required": ["name", "instructions"],
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Practice",
+                "instructions": "Practice"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/protocols/{childId}": {
+      "patch": {
+        "operationId": "updateProtocol",
+        "x-resource": "protocols",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "personalNote": {
+                      "type": ["string", "null"]
+                    },
+                    "startedOn": {
+                      "type": ["string", "null"]
+                    },
+                    "stoppedOn": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "instructions",
+                    "position",
+                    "personalNote",
+                    "startedOn",
+                    "stoppedOn",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "instructions": "Practice",
+                  "position": 1,
+                  "personalNote": null,
+                  "startedOn": null,
+                  "stoppedOn": null,
+                  "createdAt": "2026-12-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "instructions": {
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Practice",
+                "instructions": "Practice"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteProtocol",
+        "x-resource": "protocols",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "schema": {
+              "const": true
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["id"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/measurements": {
+      "get": {
+        "operationId": "listMeasurements",
+        "x-resource": "measurements",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "unit": {
+                            "type": ["string", "null"]
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "shape": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "target": {},
+                          "frequency": {
+                            "type": ["string", "null"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "unit",
+                          "type",
+                          "shape",
+                          "position",
+                          "target",
+                          "frequency",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["items", "nextCursor"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createMeasurement",
+        "x-resource": "measurements",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": ["string", "null"]
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "shape": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "target": {},
+                    "frequency": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "unit",
+                    "type",
+                    "shape",
+                    "position",
+                    "target",
+                    "frequency",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "unit": null,
+                  "type": "Practice",
+                  "shape": "Practice",
+                  "position": 1,
+                  "target": 1,
+                  "frequency": null,
+                  "createdAt": "2026-12-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": ["string", "null"]
+                  },
+                  "target": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "min": {
+                            "type": "number"
+                          },
+                          "max": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["min", "max"],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "frequency": {
+                    "type": "string",
+                    "enum": ["daily", "weekly", "biweekly", "monthly", "quarterly", "annually"]
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["numeric", "text", "boolean", "scale"]
+                  }
+                },
+                "required": ["name", "type"],
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Practice",
+                "unit": null,
+                "target": 1,
+                "frequency": "daily",
+                "type": "numeric"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/measurements/{childId}": {
+      "patch": {
+        "operationId": "updateMeasurement",
+        "x-resource": "measurements",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": ["string", "null"]
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "shape": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "target": {},
+                    "frequency": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "unit",
+                    "type",
+                    "shape",
+                    "position",
+                    "target",
+                    "frequency",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "unit": null,
+                  "type": "Practice",
+                  "shape": "Practice",
+                  "position": 1,
+                  "target": 1,
+                  "frequency": null,
+                  "createdAt": "2026-12-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": ["string", "null"]
+                  },
+                  "target": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "min": {
+                            "type": "number"
+                          },
+                          "max": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["min", "max"],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "frequency": {
+                    "type": "string",
+                    "enum": ["daily", "weekly", "biweekly", "monthly", "quarterly", "annually"]
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Practice",
+                "unit": null,
+                "target": 1,
+                "frequency": "daily"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteMeasurement",
+        "x-resource": "measurements",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "schema": {
+              "const": true
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["id"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/notes": {
+      "get": {
+        "operationId": "listNotes",
+        "x-resource": "notes",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "text", "createdAt", "updatedAt"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["items", "nextCursor"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createNote",
+        "x-resource": "notes",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["id", "text", "createdAt", "updatedAt"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "text": "Practice",
+                  "createdAt": "2026-12-01T12:00:00Z",
+                  "updatedAt": "2026-12-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": ["text"],
+                "additionalProperties": false
+              },
+              "example": {
+                "text": "Practice"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/notes/{childId}": {
+      "patch": {
+        "operationId": "updateNote",
+        "x-resource": "notes",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["id", "text", "createdAt", "updatedAt"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "text": "Practice",
+                  "createdAt": "2026-12-01T12:00:00Z",
+                  "updatedAt": "2026-12-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {
+                "text": "Practice"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteNote",
+        "x-resource": "notes",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "schema": {
+              "const": true
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["id"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/protocols/{childId}/start": {
+      "post": {
+        "operationId": "startProtocol",
+        "x-resource": "start",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "personalNote": {
+                      "type": ["string", "null"]
+                    },
+                    "startedOn": {
+                      "type": ["string", "null"]
+                    },
+                    "stoppedOn": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "instructions",
+                    "position",
+                    "personalNote",
+                    "startedOn",
+                    "stoppedOn",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "instructions": "Practice",
+                  "position": 1,
+                  "personalNote": null,
+                  "startedOn": null,
+                  "stoppedOn": null,
+                  "createdAt": "2026-12-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {
+                "date": "2026-12-01"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/protocols/{childId}/stop": {
+      "post": {
+        "operationId": "stopProtocol",
+        "x-resource": "stop",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "personalNote": {
+                      "type": ["string", "null"]
+                    },
+                    "startedOn": {
+                      "type": ["string", "null"]
+                    },
+                    "stoppedOn": {
+                      "type": ["string", "null"]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "instructions",
+                    "position",
+                    "personalNote",
+                    "startedOn",
+                    "stoppedOn",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "Practice",
+                  "instructions": "Practice",
+                  "position": 1,
+                  "personalNote": null,
+                  "startedOn": null,
+                  "stoppedOn": null,
+                  "createdAt": "2026-12-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {
+                "date": "2026-12-01"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/protocols/reorder": {
+      "post": {
+        "operationId": "reorderProtocols",
+        "x-resource": "reorder",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    }
+                  },
+                  "required": ["ids"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "ids": []
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "required": ["ids"],
+                "additionalProperties": false
+              },
+              "example": {
+                "ids": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/milestones": {
+      "get": {
+        "operationId": "listMilestones",
+        "x-resource": "milestones",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "text", "createdAt", "updatedAt"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["items", "nextCursor"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "markMilestone",
+        "x-resource": "milestones",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["id", "text", "createdAt", "updatedAt"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "text": "Practice",
+                  "createdAt": "2026-12-01T12:00:00Z",
+                  "updatedAt": "2026-12-01T12:00:00Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": ["text"],
+                "additionalProperties": false
+              },
+              "example": {
+                "text": "Practice"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/sharing": {
+      "get": {
+        "operationId": "readSharing",
+        "x-resource": "sharing",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "public": {
+                      "type": "boolean"
+                    },
+                    "attribution": {
+                      "type": "string",
+                      "enum": ["named", "anonymous"]
+                    }
+                  },
+                  "required": ["public", "attribution"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "public": true,
+                  "attribution": "named"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "changeSharing",
+        "x-resource": "sharing",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "public": {
+                      "type": "boolean"
+                    },
+                    "attribution": {
+                      "type": "string",
+                      "enum": ["named", "anonymous"]
+                    }
+                  },
+                  "required": ["public", "attribution"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "public": true,
+                  "attribution": "named"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "public": {
+                    "type": "boolean"
+                  },
+                  "confirm": {
+                    "const": true
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": ["health", "relationships", "money", "skills"]
+                  },
+                  "attribution": {
+                    "type": "string",
+                    "enum": ["anonymous", "named"]
+                  }
+                },
+                "required": ["confirm", "public"],
+                "additionalProperties": false
+              },
+              "example": {
+                "public": true,
+                "confirm": true,
+                "category": "health",
+                "attribution": "anonymous"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/outcomes": {
+      "get": {
+        "operationId": "readOutcomes",
+        "x-resource": "outcomes",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "series": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "measurementId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "points": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "timestamp": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "value": {},
+                                "unit": {
+                                  "type": ["string", "null"]
+                                }
+                              },
+                              "required": ["timestamp", "value", "unit"],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": ["measurementId", "name", "points"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "milestones": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["id", "text", "createdAt", "updatedAt"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "checkinCount": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["series", "milestones", "checkinCount"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "series": [],
+                  "milestones": [],
+                  "checkinCount": 1
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/export": {
+      "get": {
+        "operationId": "exportAccount",
+        "x-resource": "export",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["json", "csv"]
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "towers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "required": ["id", "towers"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "towers": []
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "account_id,tower_id,path,value"
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

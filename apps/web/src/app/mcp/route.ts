@@ -1,3 +1,4 @@
+import { resourceTools, resources, runResource } from "@/lib/assistant-resources";
 import { callEntryTool, entryTools } from "@/lib/entry-tools";
 import { GET as reminders } from "../api/v1/reminders/route";
 import { GET as read, POST as propose } from "../api/v1/assistant/route";
@@ -8,6 +9,7 @@ const methods = spec.paths["/api/v1/assistant"];
 const towerId = { type: "string", format: "uuid" };
 const proposal = methods.post.requestBody.content["application/json"].schema;
 const tools = [
+  ...resourceTools,
   ...entryTools,
   {
     name: "listDueReminders",
@@ -103,7 +105,10 @@ export async function POST(request: Request) {
       }),
     );
   else {
-    const entryResult = await callEntryTool(p["name"], args, request);
+    const route = resources.find((e) => e.op.operationId === p["name"]);
+    const entryResult = route
+      ? await runResource(route, args, request)
+      : await callEntryTool(p["name"], args, request);
     if (!entryResult) return error(-32602, "Unknown tool or invalid arguments");
     response = entryResult;
   }

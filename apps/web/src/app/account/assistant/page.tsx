@@ -74,7 +74,7 @@ export default async function AssistantPage({
               </section>
             )}
             <details>
-              <summary>Assistant entry activity</summary>
+              <summary>Assistant activity</summary>
               {history.length ? (
                 <ul>
                   {history.map((row) => (
@@ -84,7 +84,7 @@ export default async function AssistantPage({
                   ))}
                 </ul>
               ) : (
-                <p>No entry activity recorded.</p>
+                <p>No assistant activity recorded.</p>
               )}
             </details>
             <h2>Proposed measurements</h2>
