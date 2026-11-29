@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /llms.txt
+Allow: /assistant-openapi.json
+Disallow: /account/
+Disallow: /api/v1/
+Disallow: /towers/

@@ -1298,3 +1298,16 @@ button {
   border: 1px solid var(--line);
   border-radius: 0.45rem;
 }
+
+.assistant-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.assistant-choices button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.assistant-shell li + li {
+  margin-top: 0.7rem;
+}

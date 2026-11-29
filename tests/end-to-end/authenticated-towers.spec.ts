@@ -531,12 +531,28 @@ test("approved assistant discovers new Towers, saves a measurement once and lose
     await page.getByRole("button", { name: "Confirm revocation" }).click();
     await expect(page.getByRole("status")).toHaveText("Connection revoked.");
   }
+  await page.getByRole("button", { name: "Claude", exact: true }).click();
+  await expect(page.getByLabel("Server address")).toHaveValue(new URL(first).origin + "/mcp");
   await page.getByRole("button", { name: "Connect an assistant for 30 days" }).click();
   const key = page.getByLabel("Connection key (shown once)");
   await expect(key).toBeVisible();
   const headers = { Authorization: "Bearer " + (await key.inputValue()) };
   await submitDetailedTower(page, "Second synthetic system");
   const id = new URL(page.url()).pathname.split("/").pop();
+  const discovery = await request.post("/mcp", {
+    headers,
+    data: { jsonrpc: "2.0", id: 1, method: "tools/list" },
+  });
+  expect(discovery.status()).toBe(200);
+  expect(
+    (await discovery.json()).result.tools.map((tool: { name: string }) => tool.name),
+  ).toContain("listDueReminders");
+  const due = await request.get("/api/v1/reminders", { headers });
+  expect(due.status()).toBe(200);
+  expect(
+    (await due.json()).reminders.some((item: { towerId: string }) => item.towerId === id),
+  ).toBe(true);
+  expect((await request.get("/api/v1/reminders")).status()).toBe(401);
   const listing = await request.get("/api/v1/assistant", { headers });
   expect(listing.status()).toBe(200);
   const list = await listing.json();

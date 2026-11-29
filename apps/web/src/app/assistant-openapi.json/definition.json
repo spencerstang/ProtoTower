@@ -30,7 +30,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Select one of the account’s Tower IDs."
+            "description": "Select one of the account\u2019s Tower IDs."
           }
         ],
         "responses": {
@@ -127,7 +127,7 @@
                               },
                               "shape": {
                                 "type": "string",
-                                "description": "All 1–5 measurements use rating. The required field indicates whether a response is mandatory."
+                                "description": "All 1\u20135 measurements use rating. The required field indicates whether a response is mandatory."
                               },
                               "scale": {
                                 "type": ["string", "null"]
@@ -179,7 +179,7 @@
       },
       "post": {
         "operationId": "addMeasurement",
-        "description": "Use save to apply a measurement immediately or propose to leave an optional draft. Use the revision from readTowers. Reuse the same requestId and exact payload for retries. Shape rating is whole numbers 1–5. Hours is 0–24. An optional unit is supported for number. Reads and writes use rating for 1–5 values. Writes also accept the older scale_1_5 spelling.",
+        "description": "Use save to apply a measurement immediately or propose to leave an optional draft. Use the revision from readTowers. Reuse the same requestId and exact payload for retries. Shape rating is whole numbers 1\u20135. Hours is 0\u201324. An optional unit is supported for number. Reads and writes use rating for 1\u20135 values. Writes also accept the older scale_1_5 spelling.",
         "parameters": [
           {
             "in": "query",
@@ -188,7 +188,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Select one of the account’s Tower IDs.",
+            "description": "Select one of the account\u2019s Tower IDs.",
             "required": true
           }
         ],
@@ -276,6 +276,156 @@
           },
           "503": {
             "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/reminders": {
+      "get": {
+        "operationId": "listDueReminders",
+        "description": "List configured tower check-ins due this UTC period. Deduplicate notifications by reminder ID.",
+        "responses": {
+          "200": {
+            "description": "Due check-ins",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reminders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "towerId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "goal": {
+                            "type": "string"
+                          },
+                          "periodStart": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "measurements": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "shape": {
+                                  "type": "string"
+                                },
+                                "unit": {
+                                  "type": ["string", "null"]
+                                }
+                              },
+                              "required": ["id", "label", "shape", "unit"]
+                            }
+                          }
+                        },
+                        "required": ["id", "towerId", "goal", "periodStart", "measurements"]
+                      }
+                    }
+                  },
+                  "required": ["reminders"]
+                },
+                "example": {
+                  "reminders": []
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"]
+                    }
+                  },
+                  "required": ["error"]
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_connection"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "invalid_service_response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"]
+                    }
+                  },
+                  "required": ["error"]
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_service_response"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"]
+                    }
+                  },
+                  "required": ["error"]
+                },
+                "example": {
+                  "error": {
+                    "code": "service_unavailable"
+                  }
+                }
+              }
+            }
           }
         }
       }
