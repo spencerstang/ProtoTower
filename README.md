@@ -2,6 +2,7 @@
 
 ProtoTower is a model-neutral product for stacking understandable protocols into an
 effective personal system represented as a durable tower of intentional practices.
+A tower stacks at least two distinct protocols around one goal. A saved goal with fewer protocols is a draft.
 It connects goals and ongoing systems with protocol use and observed outcomes.
 Its learning objective is to identify goal–protocol–outcome patterns, compare
 absolute and relative protocol success for the same goal, then evaluate whether

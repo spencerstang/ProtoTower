@@ -1,7 +1,6 @@
 import { signOut } from "@/app/account/actions";
 import { getVerifiedPrincipal } from "@/lib/auth";
 import { createServerAccountProfileRepository } from "@/lib/account-profile";
-import { StatusPill } from "@protostack/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -34,19 +33,15 @@ async function AccountNavigation(): Promise<ReactNode> {
   );
 }
 
-export async function SiteHeader(
-  props: Readonly<{ status?: ReactNode; variant?: "homepage" }>,
-): Promise<ReactNode> {
+export async function SiteHeader(props: Readonly<{ status?: ReactNode }>): Promise<ReactNode> {
   return (
     <nav className="site-nav" aria-label="Primary navigation">
       <Link className="wordmark" href="/">
-        {props.variant === "homepage" && (
-          <span className="homepage-mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-        )}
+        <span className="brand-mark" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
         ProtoTower
       </Link>
       <div className="nav-actions">
@@ -57,9 +52,7 @@ export async function SiteHeader(
           My towers
         </Link>
         <AccountNavigation />
-        {props.variant !== "homepage" && (
-          <StatusPill>{props.status ?? "Read-only catalog"}</StatusPill>
-        )}
+        {props.status && <span className="nav-context">{props.status}</span>}
       </div>
     </nav>
   );
@@ -72,9 +65,8 @@ export function SiteFooter(): ReactNode {
         <span>ProtoTower</span>
         <span>Private goal towers · Versioned educational protocols</span>
       </div>
-      <nav className="footer-links" aria-label="Privacy and account information">
+      <nav className="footer-links" aria-label="Privacy information">
         <Link href="/privacy">Privacy</Link>
-        <Link href="/account-deletion">Delete my account</Link>
       </nav>
     </footer>
   );

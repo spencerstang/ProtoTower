@@ -206,7 +206,8 @@ export function TowerSetupForm(props: {
         </h2>
         {fieldError("setup-protocols")}
         <p className="form-help" role="status">
-          Choose 1–20 protocols (required). {protocolCount} of {firstTowerProtocolLimit} selected.
+          Stack 2–20 protocols, or save one as a draft. {protocolCount} of {firstTowerProtocolLimit}{" "}
+          selected.
         </p>
         {props.catalogUnavailable ? (
           <p className="form-help">
@@ -414,7 +415,7 @@ export function TowerSetupForm(props: {
         </p>
       ) : null}
       <button className="primary-action" type="submit" disabled={pending}>
-        {pending ? "Saving…" : props.submitLabel}
+        {pending ? "Saving…" : protocolCount === 1 ? "Save draft" : props.submitLabel}
       </button>
     </form>
   );

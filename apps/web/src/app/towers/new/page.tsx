@@ -35,9 +35,9 @@ export default async function NewTowerPage(props: {
         <p className="eyebrow">One question</p>
         <h1 id="new-tower-heading">What would you like to accomplish?</h1>
         <p>
-          ProtoTower saves your goal as a private tower. Automatic starter matches currently cover
-          sleep, training, and training with heat exposure. Other goals need you to add a plan
-          yourself; ProtoTower does not generate a treatment plan.
+          A tower stacks two or more protocols around one goal. You can save a draft while you
+          choose. Starter matches cover sleep, training, and training with heat exposure. Other
+          goals need you to add a plan yourself; ProtoTower does not generate a treatment plan.
         </p>
         {principal.status === "unavailable" ? (
           <div className="state-card" role="status">
