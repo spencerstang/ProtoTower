@@ -1,7 +1,7 @@
 # ProtoTower homepage
 
-The public homepage introduces the goal, protocol, and outcome structure and shows a reading example with a suggested measurement. The primary action opens the existing tower setup flow. Visitors can also browse the protocol catalog or use the existing account navigation. The hero artwork is served as a static WebP asset.
+“Try a tower” features name recall, a six-month weight goal, and a dog trick. Each card includes two protocols, a measurement, and a source explaining its study result or evidence rating. The figures describe external studies. No ProtoTower participant results are published here.
 
-Deploy through the existing web workflow. Roll back by restoring the previous web release.
+“Use this tower” carries the selected template through sign-in and opens editable private setup. A tower is created only when its owner saves the form. The generic start and catalog links remain available.
 
-The reading example pairs retrieval practice with explaining an idea aloud and measures next-day recall. The shared navigation, typography, surfaces, and violet controls extend through public and account pages. Find the deletion request under Account settings → Account management. Saved goals with fewer than two distinct protocols display as drafts. Existing entries and check-ins remain accessible. The release requires only a web deployment.
+Deploy through the existing web workflow with database deployment disabled. On staging, follow a featured link through sign-in and check the goal, both protocols, and selected measurements. Roll back by restoring the previous web release.

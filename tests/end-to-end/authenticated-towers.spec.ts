@@ -596,3 +596,34 @@ test("approved assistant discovers new Towers, saves a measurement once and lose
     0,
   );
 });
+
+test("a featured tower survives sign-in and saves its editable stack", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const link = page.getByRole("link", {
+    name: "Use this tower: Remember names after one introduction",
+  });
+  const destination = await link.getAttribute("href");
+  expect(destination).toBe("/towers/new/detailed?featured=remember-names");
+  if (!destination) throw new Error("Missing featured setup link");
+  await requestAndConfirm(page, request, "featured-example@example.test", { destination });
+  await expect(page.getByLabel("Goal (required)", { exact: true })).toHaveValue(
+    "Remember names after one introduction",
+  );
+  await expect(page.getByLabel("Second custom protocol name", { exact: true })).toHaveValue(
+    "Practice recall",
+  );
+  await page
+    .getByLabel("Goal (required)", { exact: true })
+    .fill("Recall names at our next meeting");
+  await page.getByRole("button", { name: "Create tower", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Recall names at our next meeting",
+  );
+  await expect(page.locator(".owned-protocol-list > li")).toHaveCount(2);
+  await expect(
+    page.getByRole("spinbutton", { name: "New names recalled the next day (%)", exact: true }),
+  ).toBeVisible();
+});

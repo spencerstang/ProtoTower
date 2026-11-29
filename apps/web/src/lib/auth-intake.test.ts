@@ -57,6 +57,8 @@ describe("post-authentication destination", () => {
     "/towers/../auth",
     "/towers/other",
     "/account?next=elsewhere",
+    "/towers/new/detailed?featured=unknown",
+    "/towers/new/detailed?featured=dog-trick&next=elsewhere",
   ])("rejects the destination %s", (next) => {
     const tokenHash = "a".repeat(64);
     expect(parseAuthIntakeCookie(createAuthIntakeCookie("email", tokenHash, next))).toEqual({

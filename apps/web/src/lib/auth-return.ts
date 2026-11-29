@@ -1,10 +1,16 @@
+import { featuredTowers, featuredSetupPath } from "./featured-towers";
+
+const featuredPaths = new Set<string>(featuredTowers.map((tower) => featuredSetupPath(tower.slug)));
+
 const protectedPath =
   /^\/(?:account|towers(?:\/new(?:\/detailed)?|\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\/setup)?)?)$/iu;
 
 export const authReturnCookieName = "protostack-auth-return";
 
 export function parseAuthReturnPath(input: unknown): string | null {
-  return typeof input === "string" && protectedPath.test(input) ? input : null;
+  return typeof input === "string" && (protectedPath.test(input) || featuredPaths.has(input))
+    ? input
+    : null;
 }
 
 export function signInPath(destination: string, error?: "invalid"): string {

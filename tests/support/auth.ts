@@ -79,6 +79,8 @@ export async function requestAndConfirm(
   expect(await page.content()).not.toContain(new URL(link).searchParams.get("token_hash"));
 
   await page.getByRole("button", { name: "Confirm sign-in" }).click();
-  await expect(page).toHaveURL((url) => url.pathname === (options.destination ?? "/towers"));
+  await expect(page).toHaveURL(
+    (url) => url.pathname + url.search === (options.destination ?? "/towers"),
+  );
   return link;
 }

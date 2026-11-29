@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import type { FeaturedSetup } from "@/lib/featured-towers";
 import type { PublishedProtocol } from "@protostack/protocol-engine";
 import type { SetupAction, SetupFieldError } from "@/lib/setup-form-state";
 import {
@@ -63,14 +64,21 @@ export function TowerSetupForm(props: {
   error: string | null;
   submitLabel: string;
   defaultTitle?: string;
+  featured?: FeaturedSetup | undefined;
   towerId?: string;
   revision?: number;
 }) {
   const [errors, setErrors] = useState<readonly SetupFieldError[]>([]);
   const [selectedStarters, setSelectedStarters] = useState<readonly string[]>([]);
-  const [activeCustomProtocols, setActiveCustomProtocols] = useState<readonly number[]>([]);
-  const [visibleCustomProtocols, setVisibleCustomProtocols] = useState(1);
-  const [selectedPresets, setSelectedPresets] = useState<readonly string[]>([]);
+  const [activeCustomProtocols, setActiveCustomProtocols] = useState<readonly number[]>(
+    props.featured?.protocols.map((_, index) => index + 1) ?? [],
+  );
+  const [visibleCustomProtocols, setVisibleCustomProtocols] = useState(
+    props.featured?.protocols.length ?? 1,
+  );
+  const [selectedPresets, setSelectedPresets] = useState<readonly string[]>(
+    Object.keys(props.featured?.measures ?? {}),
+  );
   const [measureSlots, setMeasureSlots] = useState<readonly number[]>([]);
   const [cadence, setCadence] = useState<TowerCadence>("weekly");
   const protocolCount = selectedStarters.length + activeCustomProtocols.length;
@@ -192,11 +200,17 @@ export function TowerSetupForm(props: {
           maxLength={80}
           required
           autoFocus
-          defaultValue={props.defaultTitle ?? ""}
+          defaultValue={props.defaultTitle ?? props.featured?.title ?? ""}
         />
         {fieldError("title")}
         <label htmlFor="definition">One-line definition, optional</label>
-        <input id="definition" name="definition" maxLength={160} autoComplete="off" />
+        <input
+          id="definition"
+          name="definition"
+          defaultValue={props.featured?.outcome}
+          maxLength={160}
+          autoComplete="off"
+        />
         {fieldError("definition")}
       </section>
 
@@ -264,6 +278,7 @@ export function TowerSetupForm(props: {
               <input
                 id={`custom-protocol-name${suffix}`}
                 name={`customTitle${slot}`}
+                defaultValue={props.featured?.protocols[slot - 1]?.title}
                 maxLength={80}
                 aria-required={active}
               />
@@ -272,6 +287,7 @@ export function TowerSetupForm(props: {
               <textarea
                 id={`custom-how-to${suffix}`}
                 name={`customHowTo${slot}`}
+                defaultValue={props.featured?.protocols[slot - 1]?.howTo}
                 maxLength={280}
                 rows={3}
                 aria-required={active}
@@ -314,6 +330,7 @@ export function TowerSetupForm(props: {
               <PresetChoice
                 key={preset.key}
                 preset={preset}
+                defaultLabel={props.featured?.measures[preset.key]}
                 selected={selectedPresets.includes(preset.key)}
                 atLimit={atMeasureLimit}
                 error={fieldError(`preset-label-${preset.key}`)}
@@ -423,6 +440,7 @@ export function TowerSetupForm(props: {
 
 function PresetChoice(props: {
   preset: MetricPreset;
+  defaultLabel?: string | undefined;
   selected: boolean;
   atLimit: boolean;
   error: React.ReactNode;
@@ -435,6 +453,7 @@ function PresetChoice(props: {
           type="checkbox"
           name="preset"
           value={preset.key}
+          defaultChecked={props.defaultLabel !== undefined}
           disabled={!props.selected && props.atLimit}
         />
         {`${preset.label} (${metricScale(preset.shape)})`}
@@ -448,6 +467,7 @@ function PresetChoice(props: {
           name={`presetLabel.${preset.key}`}
           maxLength={80}
           placeholder={preset.label}
+          defaultValue={props.defaultLabel}
         />
         {metricGuidance(preset.key) ? (
           <p className="form-help">{metricGuidance(preset.key)}</p>

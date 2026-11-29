@@ -12,6 +12,7 @@ const resetUsers = [
   "quiet-launch-new-user@example.test",
   "starter-flow@example.invalid",
   "setup-retest@example.test",
+  "featured-example@example.test",
   "tower-capacity@example.test",
   "assistant-owner@example.test",
 ];

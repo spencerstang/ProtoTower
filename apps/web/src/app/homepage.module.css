@@ -129,71 +129,96 @@
   content: "";
 }
 
-.example {
-  display: grid;
-  grid-template-columns: 43% 57%;
+.featured {
   width: var(--frame);
   margin-inline: auto;
   padding-block: clamp(2.5rem, 5vw, 5rem);
 }
-
-.example h2 {
-  max-width: 17ch;
-  margin: 0;
-  padding-right: 1.5rem;
-  font-size: clamp(2rem, 4vw, 4rem);
-  font-weight: 760;
-  line-height: 1.02;
+.featured h2 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
   letter-spacing: -0.055em;
+  line-height: 1.05;
 }
-
-.exampleDetails {
-  padding-left: clamp(1.5rem, 4vw, 4rem);
-  border-left: 1px solid var(--line);
-}
-
-.exampleDetails p,
-.exampleDetails dt {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.exampleDetails dl {
+.cardGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 3vw, 2.5rem);
-  padding-top: 1rem;
-  margin: 0.65rem 0 0;
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
 }
-
-.exampleDetails dl > div:last-child {
-  grid-column: 1 / -1;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.15rem, 2.3vw, 2.2rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
 }
-
-.exampleDetails dd {
-  margin: 0.2rem 0 0;
-  line-height: 1.45;
+.card h3 {
+  margin: 0;
+  min-height: 3.3em;
+  font-size: clamp(1.55rem, 2.25vw, 2.35rem);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
 }
-
-.exampleDetails dd:first-of-type {
-  font-size: clamp(1.2rem, 2.15vw, 1.75rem);
-  font-weight: 750;
-  letter-spacing: -0.035em;
+.evidence {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--accent-dark);
+  padding-top: 1.4rem;
 }
-
-.exampleDetails dd + dd {
-  max-width: 31ch;
-  margin-top: 0.5rem;
+.evidence strong {
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  line-height: 1;
+}
+.evidence span {
+  font-weight: 650;
+}
+.source {
+  margin: 0.5rem 0 0;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--line);
   color: var(--muted);
+  font-size: 0.9rem;
 }
-
+.source summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.card h4 {
+  font-size: 1rem;
+  margin: 1.15rem 0 0.35rem;
+}
+.card ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.card li + li {
+  margin-top: 0.55rem;
+}
+.card p {
+  margin: 0 0 0.5rem;
+}
+.source p {
+  margin-top: 0.6rem;
+}
+.cardAction {
+  align-self: start;
+  color: var(--accent-dark);
+  font-weight: 750;
+  margin-top: auto;
+  padding-top: 1.2rem;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 890px) {
+  .cardGrid {
+    grid-template-columns: 1fr;
+  }
+  .card h3 {
+    min-height: auto;
+  }
+}
 @media (max-width: 760px) {
-  .heroInner,
-  .example {
+  .heroInner {
     grid-template-columns: 1fr;
   }
 
@@ -216,16 +241,5 @@
   .illustration {
     max-width: 34rem;
     margin: -0.5rem auto 0;
-  }
-
-  .exampleDetails {
-    padding: 1.5rem 0 0;
-    border-left: 0;
-  }
-}
-
-@media (max-width: 380px) {
-  .exampleDetails dl {
-    grid-template-columns: 1fr;
   }
 }
