@@ -148,11 +148,15 @@ export function Connect({ active }: { active: boolean }) {
           {!active && !token && (
             <fieldset>
               <legend>Assistant permissions</legend>
-              <p>Reading entries is included. Choose what else your assistant may do.</p>
+              <p>
+                Reading your towers and measurements is included. Choose what else your assistant
+                may do.
+              </p>
               {(
                 [
-                  ["write", "Add measurements and record or edit entries"],
-                  ["delete", "Delete entries with confirmation"],
+                  ["write", "Create and edit towers, protocols, measurements and notes"],
+                  ["delete", "Delete records with confirmation"],
+                  ["share", "Publish or withdraw a tower with confirmation"],
                 ] as const
               ).map(([value, label]) => (
                 <label key={value}>
@@ -173,8 +177,8 @@ export function Connect({ active }: { active: boolean }) {
             </fieldset>
           )}
           <p>
-            This key lets an assistant read all your towers and add measurement definitions. Paste
-            it only into the private credential field.
+            This key covers your current and future towers with the permissions you choose. Paste it
+            only into the private credential field.
           </p>
           {token ? (
             <>

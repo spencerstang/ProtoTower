@@ -584,6 +584,11 @@ test("approved assistant discovers new Towers, saves a measurement once and lose
   expect(updated.measurements).toContainEqual(
     expect.objectContaining({ id: receipt.metricId, shape: "rating", scale: "1–5" }),
   );
+  const me = await request.get("/api/v1/me", { headers });
+  expect(me.status()).toBe(200);
+  const owned = await request.get("/api/v1/towers/" + id, { headers });
+  expect(owned.status()).toBe(200);
+  expect((await owned.json()).name).toBe("Second synthetic system");
   const entries = "/api/v1/towers/" + id + "/entries";
   const entryHeaders = { ...headers, "Idempotency-Key": crypto.randomUUID() };
   const reading = { measurementId: receipt.metricId, timestamp: "2026-11-28T12:00:00Z", value: 4 };

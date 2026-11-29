@@ -603,6 +603,7 @@ export type Database = {
         Args: { tid?: string; operation: string; proposal?: string }
         Returns: Json
       }
+      assistant_resource: {Args:{credential:string;kind:string;verb:string;tid:string|null;child:string|null;input:Json;request_key?:string};Returns:Json}
       assistant_entries: { Args: {credential:string; operation:string; tid:string; input:Json; request_key?:string}; Returns:Json }
       set_new_assistant_permissions: { Args:{selected_scopes:string[];valid_days?:number}; Returns:Json }
       my_agent_observations: {Args:{tid:string}; Returns:Json}
