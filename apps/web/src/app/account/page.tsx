@@ -28,6 +28,8 @@ export default async function AccountPage(props: {
         <p className="eyebrow">Your private identity</p>
         <h1 id="account-heading">Choose how ProtoTower addresses you.</h1>
         <Link href="/account/assistant">Connect my assistant</Link>
+        {" · "}
+        <Link href="/account/invitations">Shared with you</Link>
         <p>
           Choose a pseudonym for your account. You can display it on a public tower when you
           publish.

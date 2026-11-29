@@ -604,6 +604,8 @@ export type Database = {
         Returns: Json
       }
       assistant_resource: {Args:{credential:string;kind:string;verb:string;tid:string|null;child:string|null;input:Json;request_key?:string};Returns:Json}
+      received_tower_plans: {Args:Record<PropertyKey,never>;Returns:Json}
+      manage_plan_invitation: { Args:{ tid:string; op:string; email?:string; invitation?:string; confirmed?:boolean }; Returns:Json }
       my_reminder_subscriptions:{Args:Record<PropertyKey,never>;Returns:Json}
       ack_agent_reminder:{Args:{credential:string;tid:string;period_date:string};Returns:boolean}
       agent_event_dispatch:{Args:{ticket:string;op:string;accepted?:boolean};Returns:Json}
