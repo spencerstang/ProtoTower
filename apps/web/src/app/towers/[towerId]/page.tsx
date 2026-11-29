@@ -177,11 +177,7 @@ export default async function TowerDetailPage(props: {
         : { status: "open", period, record: stored };
   }
 
-  const measurements = tower.metrics.some(
-    (metric) => metric.shape === "number" || metric.shape === "text",
-  )
-    ? await listMeasurementHistory(tower.id)
-    : [];
+  const measurements = tower.metrics.length ? await listMeasurementHistory(tower.id) : [];
 
   return (
     <main id="main-content">
