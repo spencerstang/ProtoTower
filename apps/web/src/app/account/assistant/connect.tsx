@@ -12,12 +12,12 @@ const guides = {
     ],
   },
   ChatGPT: {
-    link: "https://chatgpt.com/gpts/editor",
-    label: "Open the GPT editor",
+    link: "https://chatgpt.com/plugins",
+    label: "Open ChatGPT Plugins",
     steps: [
-      "If your workspace offers GPT Actions, create a private GPT named My ProtoTower, or edit one you already own.",
-      "Under Configure → Actions, create an action and import the API definition from the address below.",
-      "Choose Authentication → API Key → Bearer. Paste the connection key, save, and set sharing to Only me. Open your GPT to test it.",
+      "In Plugins select +, then Add custom MCP server. Name it ProtoTower and paste the server address below.",
+      "Choose OAuth. Copy the callback address ChatGPT shows into Connect using OAuth sign-in below. Copy the resulting client ID and secret into ChatGPT’s matching fields.",
+      "Save, sign in to ProtoTower, choose permissions, then install the plugin. In a private Work chat, type @ and select ProtoTower.",
     ],
   },
   Claude: {
@@ -64,8 +64,25 @@ const guides = {
   },
 } as const;
 type Provider = keyof typeof guides;
-const reminderPrompt =
-  "Set up a recurring private task that runs daily with my ProtoTower connection. Call listDueReminders. For each new reminder ID, message me here with the tower goal and ask for its outcome ratings. Remember IDs you have delivered. If you cannot run connected tools in the background or message me here, tell me now. Confirm the schedule and destination only after creating the task.";
+const reminderSetup: Record<Provider, string> = {
+  "Grok Bot":
+    "Open a private Grok Bot conversation with ProtoTower enabled and ask it to create a routine. Confirm that the routine can use the connector and deliver to this conversation.",
+  ChatGPT:
+    "Open a private Work chat on ChatGPT web, or select Cloud in the desktop app. Enable ProtoTower and ask ChatGPT to subscribe to your check-ins.",
+  Claude:
+    "In Claude Cowork, enable the ProtoTower connector in a scheduled task. Choose a daily time and enable task notifications. Keep the desktop app available if the task runs locally.",
+  Gemini:
+    "This connection uses Gemini CLI. Use a scheduled runner with access to that CLI and a private messaging destination. A schedule in the Gemini mobile app does not automatically have access to CLI connections.",
+  Muse: "For Meta Muse Code, use a scheduled headless run with the same MCP connection and a private delivery channel. Ask the agent to identify the destination before enabling the schedule.",
+  Hermes:
+    "Send the request from your private Hermes conversation. Keep the Hermes gateway running and have the scheduled job deliver to its originating chat.",
+  "Other bot/agent/model":
+    "Use your assistant’s scheduled tasks or an always-on runner with access to this connection. Choose a private destination where you can reply.",
+};
+const pullPrompt =
+  "Create a daily task using my ProtoTower connection. Run listDueReminders now and each day. If there are no check-ins, stay quiet. For each new reminder ID, send me the goal and requested measurements privately. Deduplicate by ID and call acknowledgeReminder after the message is delivered. Wait for my answers before logging values. Tell me the saved task name, next run and private destination, or which capability is missing.";
+const pushPrompt =
+  "Subscribe this private Work chat to ProtoTower’s tower.checkin_due event. When it arrives, read the due reminder and tower, ask me for the requested measurements here, and wait for my answers before logging values. Deliver each reminder ID once. Confirm that the subscription is active, or tell me which setup step failed.";
 const prompt =
   "Use the ProtoTower connection to list my towers. Ask which goal I want to work on, then show its protocols and measurements. If the connection fails, tell me what happened. Ask before changing my data. Only report a change or scheduled reminder after the tool confirms it.";
 function Copy({ value, label }: { value: string; label: string }) {
@@ -99,10 +116,8 @@ export function Connect({ active }: { active: boolean }) {
   const [failed, setFailed] = useState(false);
   const [busy, start] = useTransition();
   const guide = provider ? guides[provider] : null;
-  const address =
-    typeof window === "undefined"
-      ? ""
-      : window.location.origin + (provider === "ChatGPT" ? "/assistant-openapi.json" : "/mcp");
+  const address = typeof window === "undefined" ? "" : window.location.origin + "/mcp";
+  const reminderPrompt = provider === "ChatGPT" ? pushPrompt : pullPrompt;
   return (
     <div className="stacked-form">
       <p>Choose the assistant you want to use with ProtoTower.</p>
@@ -130,9 +145,7 @@ export function Connect({ active }: { active: boolean }) {
               <li key={step}>{step}</li>
             ))}
           </ol>
-          <label htmlFor="connection-address">
-            {provider === "ChatGPT" ? "API definition address" : "Server address"}
-          </label>
+          <label htmlFor="connection-address">Server address</label>
           <input id="connection-address" readOnly value={address} />
           <Copy value={address} label="Copy address" />
           <p>
@@ -239,16 +252,12 @@ export function Connect({ active }: { active: boolean }) {
           <Copy value={prompt} label="Copy first message" />
           <p>A successful test lists your towers or tells you your account has none.</p>
           <h3>Receive check-ins in your assistant</h3>
-          <p>
-            If your assistant can run scheduled tasks with this connection, copy the request below
-            into your private chat. Check that it gives you a schedule and delivery destination.
-            Renew the key before it expires to keep check-ins running.
-          </p>
+          <p>{reminderSetup[provider]}</p>
           <blockquote>{reminderPrompt}</blockquote>
           <Copy value={reminderPrompt} label="Copy reminder request" />
           <p>
-            Your assistant checks for requests on the tower’s schedule. Email preferences are
-            managed separately.{" "}
+            For a three-month follow-up, choose a 6-month or 1-year key, or connect with OAuth. Your
+            tower determines when the check-in is due. You can manage email reminders separately.
           </p>
         </section>
       )}
