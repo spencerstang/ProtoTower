@@ -19,6 +19,18 @@ export default async function AssistantPage({
   const response = await client?.rpc("manage_tower_assistant", { operation: "list" });
   if (response?.error?.code === "42501") notFound();
   const view = assistantReviewSchema.safeParse(response?.data);
+  const audit = await client?.rpc("my_assistant_audit");
+  const history = Array.isArray(audit?.data)
+    ? audit.data.flatMap((row) => {
+        if (!row || typeof row !== "object" || Array.isArray(row)) return [];
+        const { id, operation, occurred_at } = row;
+        return typeof id === "number" &&
+          typeof operation === "string" &&
+          typeof occurred_at === "string"
+          ? [{ id, operation, occurred_at }]
+          : [];
+      })
+    : [];
   const action = manage;
   const { result, confirm } = await searchParams;
   const messages: Readonly<Record<string, string>> = {
@@ -61,6 +73,20 @@ export default async function AssistantPage({
                 )}
               </section>
             )}
+            <details>
+              <summary>Assistant entry activity</summary>
+              {history.length ? (
+                <ul>
+                  {history.map((row) => (
+                    <li key={row.id}>
+                      {row.operation} · <time dateTime={row.occurred_at}>{row.occurred_at}</time>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No entry activity recorded.</p>
+              )}
+            </details>
             <h2>Proposed measurements</h2>
             {!view.data.pending.length && <p>No pending proposals.</p>}
             {view.data.pending.map((p) => (

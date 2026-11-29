@@ -177,7 +177,24 @@ export async function listMeasurementHistory(
     logger.warn("measurement_history_unavailable", { code: error.code });
     return "unavailable";
   }
-  return data.map((row) => ({
+  const extra = await client.rpc("my_agent_observations", { tid: towerId });
+  if (extra.error || !Array.isArray(extra.data)) return "unavailable";
+  const agent: MeasurementObservation[] = [];
+  for (const row of extra.data) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return "unavailable";
+    const { id, metricId, label, unit, measuredOn, textValue } = row;
+    if (
+      typeof id !== "string" ||
+      typeof metricId !== "string" ||
+      typeof label !== "string" ||
+      typeof unit !== "string" ||
+      typeof measuredOn !== "string" ||
+      typeof textValue !== "string"
+    )
+      return "unavailable";
+    agent.push({ id, metricId, label, unit, measuredOn, textValue, numericValue: null });
+  }
+  const web = data.map((row) => ({
     id: row.id,
     metricId: row.metric_id,
     label: row.label,
@@ -186,4 +203,7 @@ export async function listMeasurementHistory(
     numericValue: row.numeric_value,
     textValue: row.text_value,
   }));
+  return [...web, ...agent]
+    .sort((a, b) => Date.parse(b.measuredOn) - Date.parse(a.measuredOn))
+    .slice(0, 50);
 }

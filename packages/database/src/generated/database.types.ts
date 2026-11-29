@@ -603,6 +603,10 @@ export type Database = {
         Args: { tid?: string; operation: string; proposal?: string }
         Returns: Json
       }
+      assistant_entries: { Args: {credential:string; operation:string; tid:string; input:Json; request_key?:string}; Returns:Json }
+      set_new_assistant_permissions: { Args:{selected_scopes:string[];valid_days?:number}; Returns:Json }
+      my_agent_observations: {Args:{tid:string}; Returns:Json}
+      my_assistant_audit: {Args:Record<never, never>;Returns:Json}
       assistant_due_reminders: { Args: { credential: string }; Returns: Json }
       use_tower_assistant: {
         Args: { credential: string; tid?: string; payload?: Json }

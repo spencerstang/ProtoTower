@@ -518,6 +518,7 @@ test("approved assistant discovers new Towers, saves a measurement once and lose
   page,
   request,
 }) => {
+  test.setTimeout(120_000);
   await requestAndConfirm(page, request, "assistant-owner@example.test");
   await submitDetailedTower(page, "First synthetic system");
   const first = page.url();
@@ -525,6 +526,7 @@ test("approved assistant discovers new Towers, saves a measurement once and lose
   expect(definition.ok()).toBe(true);
   expect((await definition.json()).servers).toEqual([{ url: new URL(first).origin }]);
   await page.getByRole("link", { name: "Connect my assistant" }).click();
+  await expect(page.getByRole("button", { name: "Claude", exact: true })).toBeVisible();
   const prior = page.getByRole("link", { name: "Revoke connection" });
   if (await prior.count()) {
     await prior.click();
@@ -584,6 +586,24 @@ test("approved assistant discovers new Towers, saves a measurement once and lose
   expect(updated.measurements).toContainEqual(
     expect.objectContaining({ id: receipt.metricId, shape: "rating", scale: "1–5" }),
   );
+  const entries = "/api/v1/towers/" + id + "/entries";
+  const entryHeaders = { ...headers, "Idempotency-Key": crypto.randomUUID() };
+  const reading = { measurementId: receipt.metricId, timestamp: "2026-11-28T12:00:00Z", value: 4 };
+  const logged = await request.post(entries, { headers: entryHeaders, data: reading });
+  expect(logged.status()).toBe(201);
+  const entry = await logged.json();
+  expect(
+    await (await request.post(entries, { headers: entryHeaders, data: reading })).json(),
+  ).toEqual(entry);
+  expect(
+    (
+      await request.post(entries, { headers: entryHeaders, data: { ...reading, value: 3 } })
+    ).status(),
+  ).toBe(409);
+  const history = await request.get(entries, { headers });
+  expect((await history.json()).items).toHaveLength(1);
+  await page.reload();
+  await expect(page.getByRole("row").filter({ hasText: "Practice quality" })).toContainText("4");
   const draft = await request.post(endpoint, {
     headers,
     data: {

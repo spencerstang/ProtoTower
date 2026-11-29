@@ -429,6 +429,909 @@
           }
         }
       }
+    },
+    "/api/v1/towers/{towerId}/entries": {
+      "get": {
+        "operationId": "listEntries",
+        "description": "List assistant-recorded entries. Use an inclusive date range and the returned cursor for subsequent pages.",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "measurementId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "value": {
+                            "oneOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "systolic": {
+                                    "type": "integer"
+                                  },
+                                  "diastolic": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": ["systolic", "diastolic"],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "timestamp": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": ["string", "null"]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "towerId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "unit": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "measurementId",
+                          "value",
+                          "timestamp",
+                          "source",
+                          "note",
+                          "id",
+                          "towerId",
+                          "unit"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["items", "nextCursor"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "measurementId": "00000000-0000-4000-8000-000000000002",
+                      "value": 4,
+                      "timestamp": "2026-11-29T12:00:00Z",
+                      "source": "assistant",
+                      "note": null,
+                      "towerId": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000003",
+                      "unit": "1\u20135"
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_entry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "logEntry",
+        "description": "Record a dated value.",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "measurementId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "systolic": {
+                            "type": "integer"
+                          },
+                          "diastolic": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": ["systolic", "diastolic"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "timestamp": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": ["measurementId", "value", "timestamp"],
+                "additionalProperties": false
+              },
+              "example": {
+                "measurementId": "00000000-0000-4000-8000-000000000002",
+                "value": 4,
+                "timestamp": "2026-11-29T12:00:00Z",
+                "source": "assistant",
+                "note": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "measurementId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "systolic": {
+                              "type": "integer"
+                            },
+                            "diastolic": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": ["systolic", "diastolic"],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "towerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "measurementId",
+                    "value",
+                    "timestamp",
+                    "source",
+                    "note",
+                    "id",
+                    "towerId",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "measurementId": "00000000-0000-4000-8000-000000000002",
+                  "value": 4,
+                  "timestamp": "2026-11-29T12:00:00Z",
+                  "source": "assistant",
+                  "note": null,
+                  "towerId": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000003",
+                  "unit": "1\u20135"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_entry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/entries/bulk": {
+      "post": {
+        "operationId": "bulkLogEntries",
+        "description": "Record up to 100 values atomically.",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "measurementId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "value": {
+                          "oneOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "systolic": {
+                                  "type": "integer"
+                                },
+                                "diastolic": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": ["systolic", "diastolic"],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "timestamp": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "note": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["measurementId", "value", "timestamp"],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": ["items"],
+                "additionalProperties": false
+              },
+              "example": {
+                "items": [
+                  {
+                    "measurementId": "00000000-0000-4000-8000-000000000002",
+                    "value": 4,
+                    "timestamp": "2026-11-29T12:00:00Z",
+                    "source": "assistant",
+                    "note": null
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "measurementId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "value": {
+                            "oneOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "systolic": {
+                                    "type": "integer"
+                                  },
+                                  "diastolic": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": ["systolic", "diastolic"],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "timestamp": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "note": {
+                            "type": ["string", "null"]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "towerId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "unit": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "measurementId",
+                          "value",
+                          "timestamp",
+                          "source",
+                          "note",
+                          "id",
+                          "towerId",
+                          "unit"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["items"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "measurementId": "00000000-0000-4000-8000-000000000002",
+                      "value": 4,
+                      "timestamp": "2026-11-29T12:00:00Z",
+                      "source": "assistant",
+                      "note": null,
+                      "towerId": "00000000-0000-4000-8000-000000000001",
+                      "id": "00000000-0000-4000-8000-000000000003",
+                      "unit": "1\u20135"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_entry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/towers/{towerId}/entries/{entryId}": {
+      "patch": {
+        "operationId": "editEntry",
+        "description": "Edit a recorded value.",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "entryId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "measurementId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "value": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "systolic": {
+                            "type": "integer"
+                          },
+                          "diastolic": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": ["systolic", "diastolic"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "timestamp": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {
+                "measurementId": "00000000-0000-4000-8000-000000000002",
+                "value": 4,
+                "timestamp": "2026-11-29T12:00:00Z",
+                "source": "assistant",
+                "note": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "measurementId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "systolic": {
+                              "type": "integer"
+                            },
+                            "diastolic": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": ["systolic", "diastolic"],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": ["string", "null"]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "towerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "measurementId",
+                    "value",
+                    "timestamp",
+                    "source",
+                    "note",
+                    "id",
+                    "towerId",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "measurementId": "00000000-0000-4000-8000-000000000002",
+                  "value": 4,
+                  "timestamp": "2026-11-29T12:00:00Z",
+                  "source": "assistant",
+                  "note": null,
+                  "towerId": "00000000-0000-4000-8000-000000000001",
+                  "id": "00000000-0000-4000-8000-000000000003",
+                  "unit": "1\u20135"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_entry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteEntry",
+        "description": "Delete an entry with explicit confirmation.",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "entryId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "schema": {
+              "const": true
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["id"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000003"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_entry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

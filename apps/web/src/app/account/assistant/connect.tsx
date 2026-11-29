@@ -91,6 +91,8 @@ function Copy({ value, label }: { value: string; label: string }) {
   );
 }
 export function Connect({ active }: { active: boolean }) {
+  const [days, setDays] = useState(30);
+  const [scopes, setScopes] = useState<string[]>(["read", "write"]);
   const [provider, choose] = useState<Provider | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -133,6 +135,43 @@ export function Connect({ active }: { active: boolean }) {
           <input id="connection-address" readOnly value={address} />
           <Copy value={address} label="Copy address" />
           <h3>Your private connection key</h3>
+          {!active && !token && (
+            <label>
+              Connection duration
+              <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
+                <option value={30}>30 days</option>
+                <option value={180}>6 months (180 days)</option>
+                <option value={365}>1 year (365 days)</option>
+              </select>
+            </label>
+          )}
+          {!active && !token && (
+            <fieldset>
+              <legend>Assistant permissions</legend>
+              <p>Reading entries is included. Choose what else your assistant may do.</p>
+              {(
+                [
+                  ["write", "Add measurements and record or edit entries"],
+                  ["delete", "Delete entries with confirmation"],
+                ] as const
+              ).map(([value, label]) => (
+                <label key={value}>
+                  <input
+                    type="checkbox"
+                    checked={scopes.includes(value)}
+                    onChange={(event) =>
+                      setScopes(
+                        event.target.checked
+                          ? [...scopes, value]
+                          : scopes.filter((s) => s !== value),
+                      )
+                    }
+                  />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <p>
             This key lets an assistant read all your towers and add measurement definitions. Paste
             it only into the private credential field.
@@ -164,7 +203,7 @@ export function Connect({ active }: { active: boolean }) {
               onClick={() =>
                 start(async () => {
                   try {
-                    const key = await connect();
+                    const key = await connect(scopes, days);
                     setToken(key);
                     setFailed(!key);
                   } catch {
@@ -173,7 +212,7 @@ export function Connect({ active }: { active: boolean }) {
                 })
               }
             >
-              Connect an assistant for 30 days
+              Connect an assistant for {days} days
             </button>
           )}
           {failed && <p role="alert">Could not create a key. Reload and try again.</p>}
@@ -186,7 +225,7 @@ export function Connect({ active }: { active: boolean }) {
           <p>
             If your assistant can run scheduled tasks with this connection, copy the request below
             into your private chat. Check that it gives you a schedule and delivery destination.
-            Renew the key before its 30-day expiry to keep check-ins running.
+            Renew the key before it expires to keep check-ins running.
           </p>
           <blockquote>{reminderPrompt}</blockquote>
           <Copy value={reminderPrompt} label="Copy reminder request" />

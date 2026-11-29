@@ -71,6 +71,7 @@ async function handle(request: Request, propose: boolean) {
     ...(payload ? { payload } : {}),
   });
   if (error) {
+    if (error.code === "PT403") return reply({ error: "insufficient_scope" }, 403);
     if (error.code === "P0002") return reply({ error: "unknown_tower" }, 404);
     if (error.code === "42501") return reply({ error: "invalid_connection" }, 401);
     if (error.code === "40001") return reply({ error: "revision_or_request_conflict" }, 409);

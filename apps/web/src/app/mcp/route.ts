@@ -1,3 +1,4 @@
+import { callEntryTool, entryTools } from "@/lib/entry-tools";
 import { GET as reminders } from "../api/v1/reminders/route";
 import { GET as read, POST as propose } from "../api/v1/assistant/route";
 import spec from "../assistant-openapi.json/definition.json";
@@ -7,6 +8,7 @@ const methods = spec.paths["/api/v1/assistant"];
 const towerId = { type: "string", format: "uuid" };
 const proposal = methods.post.requestBody.content["application/json"].schema;
 const tools = [
+  ...entryTools,
   {
     name: "listDueReminders",
     description: "Read pending check-ins for this period. Deliver each reminder ID once.",
@@ -100,7 +102,11 @@ export async function POST(request: Request) {
         body: JSON.stringify(body),
       }),
     );
-  else return error(-32602, "Unknown tool or invalid arguments");
+  else {
+    const entryResult = await callEntryTool(p["name"], args, request);
+    if (!entryResult) return error(-32602, "Unknown tool or invalid arguments");
+    response = entryResult;
+  }
   return result({
     content: [{ type: "text", text: await response.text() }],
     isError: !response.ok,
