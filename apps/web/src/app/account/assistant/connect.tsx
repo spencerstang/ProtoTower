@@ -91,6 +91,7 @@ function Copy({ value, label }: { value: string; label: string }) {
   );
 }
 export function Connect({ active }: { active: boolean }) {
+  const [revealed, setRevealed] = useState(false);
   const [days, setDays] = useState(30);
   const [scopes, setScopes] = useState<string[]>(["read", "write"]);
   const [provider, choose] = useState<Provider | null>(null);
@@ -185,12 +186,20 @@ export function Connect({ active }: { active: boolean }) {
               <label htmlFor="assistant-token">Connection key (shown once)</label>
               <input
                 id="assistant-token"
-                type="password"
+                type={revealed ? "text" : "password"}
                 readOnly
                 value={token}
                 autoComplete="off"
               />
               <Copy value={token} label="Copy connection key" />
+              <button
+                type="button"
+                className="secondary-action"
+                aria-pressed={revealed}
+                onClick={() => setRevealed(!revealed)}
+              >
+                {revealed ? "Mask key" : "Show key for manual copying"}
+              </button>
               <button type="button" className="secondary-action" onClick={() => setToken(null)}>
                 Hide key
               </button>
