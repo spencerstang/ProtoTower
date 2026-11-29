@@ -1,6 +1,13 @@
 import { anonymousDatabase, issuer, readSmallBody } from "./oauth";
-import { timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
+// The queue carries only a ticket. Even a queue reader needs this independent worker credential.
+export function deliveryWorkerProof() {
+  const key = process.env["ADMIN_DIAGNOSTICS_TOKEN"];
+  return key && key.length >= 32
+    ? createHmac("sha256", key).update("prototower/reminder-worker/v1").digest("hex")
+    : null;
+}
 export const eventName = "tower.checkin_due";
 export const eventDefinition = {
   name: eventName,
@@ -167,7 +174,10 @@ export async function eventMethod(
     issuer() === "https://prototower.ai"
       ? "https://prototower.ai"
       : "https://protostack-web-staging.spencer-4e6.workers.dev";
+  const proof = deliveryWorkerProof();
+  if (!proof) return { error: { code: -32603, message: "Reminder worker unavailable" } };
   const args = {
+    worker_digest: createHash("sha256").update(proof).digest("hex"),
     credential: authorization.slice(7),
     callback: url,
     pump_origin: pump,

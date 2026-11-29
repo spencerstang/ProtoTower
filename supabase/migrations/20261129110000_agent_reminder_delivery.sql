@@ -1,13 +1,10 @@
 begin;
 create extension if not exists pg_cron;
 create extension if not exists pg_net with schema extensions;
--- Internal dispatch tickets must never be exposed to API roles through extension tables.
-revoke all on net.http_request_queue,net._http_response from public,anon,authenticated;
-
 create table app_private.reminder_subscriptions (
  id uuid primary key default gen_random_uuid(),
  owner_id uuid not null references auth.users(id) on delete cascade,
- connection bytea not null, url text not null, signing_key text not null,
+ connection bytea not null, worker_hash bytea not null, url text not null, signing_key text not null,
  pump text not null check(pump in ('https://prototower.ai','https://protostack-web-staging.spencer-4e6.workers.dev')),
  verified boolean not null default false, expires_at timestamptz not null,
  unique(connection,url)
@@ -73,7 +70,7 @@ begin
  perform net.http_post(url=>s.pump||'/api/jobs/assistant-events',body=>jsonb_build_object('ticket',ticket),timeout_milliseconds=>14000);
 end $$;
 
-create function public.agent_event_subscription(credential text,op text,callback text,signer text,pump_origin text)
+create function public.agent_event_subscription(credential text,op text,callback text,signer text,pump_origin text,worker_digest text)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare a app_private.tower_assistants;s app_private.reminder_subscriptions;d app_private.reminder_deliveries;key_id bytea;expiry timestamptz;
 begin
@@ -82,14 +79,14 @@ begin
  select * into s from app_private.reminder_subscriptions where connection=key_id and url=callback for update;
  if op='unsubscribe' then delete from app_private.reminder_subscriptions where id=s.id;return '{}';end if;
  if op='status' then return jsonb_build_object('id',s.id,'verified',s.verified,'refreshBefore',s.expires_at);end if;
- if op is distinct from 'subscribe' or callback is null or length(callback)>2048 or callback !~ '^https://[a-zA-Z0-9.-]+/[^[:space:]#]*$'
+ if worker_digest is null or worker_digest !~ '^[0-9a-f]{64}$' or op is distinct from 'subscribe' or callback is null or length(callback)>2048 or callback !~ '^https://[a-zA-Z0-9.-]+/[^[:space:]#]*$'
  or signer is null or signer !~ '^whsec_[A-Za-z0-9+/]{32,86}={0,2}$' or octet_length(decode(substr(signer,7),'base64')) not between 24 and 64 then raise check_violation;end if;
  select coalesce(g.expires_at,a.expires_at) into expiry from (values(1)) base(n) left join app_private.oauth_grants g on g.id=a.grant_id;
  if s.id is null then
   if (select count(*) from app_private.reminder_subscriptions where connection=key_id)>=8 then raise program_limit_exceeded;end if;
-  insert into app_private.reminder_subscriptions(id,owner_id,connection,url,signing_key,pump,expires_at) values(substr(encode(sha256(key_id||convert_to(callback,'UTF8')),'hex'),1,32)::uuid,a.owner_id,key_id,callback,signer,pump_origin,least(expiry,now()+interval '180 days')) returning * into s;
- elsif s.signing_key<>signer or s.expires_at<=now() then
-  update app_private.reminder_subscriptions set verified=false,signing_key=signer,expires_at=least(expiry,now()+interval '180 days') where id=s.id returning * into s;
+  insert into app_private.reminder_subscriptions(id,owner_id,connection,worker_hash,url,signing_key,pump,expires_at) values(substr(encode(sha256(key_id||convert_to(callback,'UTF8')),'hex'),1,32)::uuid,a.owner_id,key_id,decode(worker_digest,'hex'),callback,signer,pump_origin,least(expiry,now()+interval '180 days')) returning * into s;
+ elsif s.signing_key<>signer or s.worker_hash<>decode(worker_digest,'hex') or s.expires_at<=now() then
+  update app_private.reminder_subscriptions set verified=false,worker_hash=decode(worker_digest,'hex'),signing_key=signer,expires_at=least(expiry,now()+interval '180 days') where id=s.id returning * into s;
   delete from app_private.reminder_deliveries where subscription=s.id and reminder='verification';
  elsif s.verified then
   update app_private.reminder_subscriptions set expires_at=least(expiry,now()+interval '180 days') where id=s.id returning * into s;
@@ -102,13 +99,13 @@ begin
  return jsonb_build_object('id',s.id,'verified',s.verified,'refreshBefore',s.expires_at);
 end $$;
 
-create function public.agent_event_dispatch(ticket text,op text,accepted boolean default false) returns jsonb language plpgsql security definer set search_path='' as $$
+create function public.agent_event_dispatch(ticket text,op text,proof text,accepted boolean default false) returns jsonb language plpgsql security definer set search_path='' as $$
 declare d app_private.reminder_deliveries;s app_private.reminder_subscriptions;
 begin
  select * into d from app_private.reminder_deliveries where ticket_hash=sha256(convert_to(ticket,'UTF8')) and delivered_at is null and issued_at>now()-interval '1 minute' for update;
  if not found then return null;end if;
  select * into s from app_private.reminder_subscriptions where id=d.subscription;
- if not found or not app_private.subscription_live(s) then return null;end if;
+ if not found or s.worker_hash is distinct from sha256(convert_to(proof,'UTF8')) or not app_private.subscription_live(s) then return null;end if;
  if op='complete' and d.claimed then
   update app_private.reminder_deliveries set ticket_hash=null,delivered_at=case when accepted then now() end where id=d.id;
   if accepted and d.reminder='verification' then update app_private.reminder_subscriptions set verified=true where id=s.id;end if;
@@ -139,8 +136,8 @@ begin
  end loop;
  delete from app_private.reminder_deliveries where happened_at<now()-interval '400 days';
 end $$;
-revoke all on function app_private.connection_id(app_private.tower_assistants),app_private.due_agent_periods(uuid,date),app_private.subscription_live(app_private.reminder_subscriptions),app_private.kick_reminder(app_private.reminder_deliveries,app_private.reminder_subscriptions),app_private.dispatch_due_agent_events(),public.agent_event_subscription(text,text,text,text,text),public.agent_event_dispatch(text,text,boolean),public.ack_agent_reminder(text,uuid,date) from public,anon,authenticated;
-grant execute on function public.agent_event_subscription(text,text,text,text,text),public.agent_event_dispatch(text,text,boolean),public.ack_agent_reminder(text,uuid,date) to anon;
+revoke all on function app_private.connection_id(app_private.tower_assistants),app_private.due_agent_periods(uuid,date),app_private.subscription_live(app_private.reminder_subscriptions),app_private.kick_reminder(app_private.reminder_deliveries,app_private.reminder_subscriptions),app_private.dispatch_due_agent_events(),public.agent_event_subscription(text,text,text,text,text,text),public.agent_event_dispatch(text,text,text,boolean),public.ack_agent_reminder(text,uuid,date) from public,anon,authenticated;
+grant execute on function public.agent_event_subscription(text,text,text,text,text,text),public.agent_event_dispatch(text,text,text,boolean),public.ack_agent_reminder(text,uuid,date) to anon;
 create function public.my_reminder_subscriptions() returns jsonb language sql stable security definer set search_path='' as $$
  select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'host',split_part(s.url,'/',3),'verified',s.verified,
  'lastAccepted', (select max(delivered_at) from app_private.reminder_deliveries where subscription=s.id and tower_id is not null),
