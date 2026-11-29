@@ -73,7 +73,7 @@ $fn$;
 insert into capacity_ids values ('test',pg_temp.create_capacity(2));
 
 create temporary table reminder_case as select
- (public.set_new_assistant_permissions(180,array['read','write'])->>'token') as credential;
+ (public.set_new_assistant_permissions(array['read','write'],180)->>'token') as credential;
 grant select on reminder_case to anon;
 set local role anon;
 select is(jsonb_array_length(public.assistant_due_reminders(credential)->'reminders'),1,'scheduled tower appears') from reminder_case;

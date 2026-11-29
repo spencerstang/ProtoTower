@@ -44,18 +44,18 @@ export default async function AssistantPage({
           !row ||
           typeof row !== "object" ||
           Array.isArray(row) ||
-          typeof row.id !== "string" ||
-          typeof row.host !== "string" ||
-          typeof row.expires !== "string"
+          typeof row["id"] !== "string" ||
+          typeof row["host"] !== "string" ||
+          typeof row["expires"] !== "string"
         )
           return [];
         return [
           {
-            id: row.id,
-            host: row.host,
-            verified: row.verified === true,
-            expires: row.expires,
-            last: typeof row.lastAccepted === "string" ? row.lastAccepted : null,
+            id: row["id"],
+            host: row["host"],
+            verified: row["verified"] === true,
+            expires: row["expires"],
+            last: typeof row["lastAccepted"] === "string" ? row["lastAccepted"] : null,
           },
         ];
       })
@@ -136,7 +136,7 @@ export default async function AssistantPage({
               {history.length ? (
                 <ul>
                   {history.map((row) => (
-                    <li key={row.id}>
+                    <li key={row["id"]}>
                       {row.operation} · <time dateTime={row.occurred_at}>{row.occurred_at}</time>
                     </li>
                   ))}
