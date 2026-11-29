@@ -83,7 +83,7 @@ async function handle(request: Request, context: Context) {
     };
     const mapped = mapping[error.code];
     if (mapped) return fail(...mapped);
-    return error.code.startsWith("22") || error.code.startsWith("23")
+    return /^(22|23)/.test(error.code ?? "")
       ? fail("invalid_entry", 400)
       : fail("service_unavailable", 503);
   }
@@ -98,6 +98,7 @@ async function handle(request: Request, context: Context) {
   headers.set("RateLimit-Limit", "60");
   headers.set("RateLimit-Remaining", String(data["remaining"]));
   headers.set("RateLimit-Reset", String(data["reset"]));
+  if (data["conflict"] === true) return fail("idempotency_conflict", 409);
   if (data["limited"]) return fail("rate_limited", 429);
   return Response.json(data["data"], { headers, status: method === "POST" ? 201 : 200 });
 }
