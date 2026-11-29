@@ -5,6 +5,7 @@ import { getVerifiedPrincipal } from "@/lib/auth";
 import { createServerProtocolCatalogRepository } from "@/lib/protocol-catalog";
 import { clipPlainLine } from "@/lib/tower-setup-form";
 import { isFeatureEnabled } from "@protostack/configuration";
+import { featuredTowers, featuredSetupPath } from "@/lib/featured-towers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createConfiguredTower } from "../../product-actions";
@@ -12,11 +13,12 @@ import { createConfiguredTower } from "../../product-actions";
 export default async function DetailedTowerPage(props: {
   searchParams: Promise<Readonly<Record<string, string | string[] | undefined>>>;
 }) {
+  const searchParams = await props.searchParams;
+  const featured = featuredTowers.find((tower) => tower.slug === searchParams["featured"]);
   const principal = await getVerifiedPrincipal();
   if (principal.status === "available" && principal.principal.kind === "anonymous") {
-    redirect(signInPath("/towers/new/detailed"));
+    redirect(signInPath(featured ? featuredSetupPath(featured.slug) : "/towers/new/detailed"));
   }
-  const searchParams = await props.searchParams;
   const error = typeof searchParams["error"] === "string" ? searchParams["error"] : null;
   const outcomesEnabled = isFeatureEnabled("outcomes");
   const catalog =
@@ -41,8 +43,10 @@ export default async function DetailedTowerPage(props: {
         <Link className="back-link" href="/towers/new">
           ← One question
         </Link>
-        <p className="eyebrow">Optional</p>
-        <h1 id="detailed-tower-heading">Choose the pieces yourself.</h1>
+        {!featured && <p className="eyebrow">Optional</p>}
+        <h1 id="detailed-tower-heading">
+          {featured ? "Make this tower yours." : "Choose the pieces yourself."}
+        </h1>
         <p>
           Choose a goal, stack 2–20 protocols, and pick an outcome to measure. You can save one
           protocol as a draft and add the next later.
@@ -54,6 +58,8 @@ export default async function DetailedTowerPage(props: {
           </div>
         ) : (
           <TowerSetupForm
+            key={featured?.slug ?? "blank"}
+            featured={featured}
             action={createConfiguredTower}
             starters={starters}
             catalogUnavailable={catalog.status === "unavailable"}

@@ -10,14 +10,17 @@ test("public landing page introduces towers and opens the sign-in path for new u
   ).toHaveText(["Goal", "Protocols", "Outcome"]);
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect(page.getByText("Account", { exact: true })).toHaveCount(0);
-  await expect(
-    page.getByRole("heading", { name: "Remember more of what you read." }),
-  ).toBeVisible();
-
-  const example = page.getByRole("region", { name: "Remember more of what you read." });
-  await expect(example.locator("dt")).toHaveText(["Protocol 1", "Protocol 2", "Outcome"]);
-  await expect(example.getByText("Retrieval practice")).toBeVisible();
-  await expect(example.getByText("Explain it aloud")).toBeVisible();
+  const featured = page.getByRole("region", { name: "Try a tower" });
+  await expect(featured.getByRole("heading", { level: 3 })).toHaveText([
+    "Remember names after one introduction",
+    "Lose 7% of my starting weight in six months",
+    "Teach my dog to play dead on cue",
+  ]);
+  for (const card of await featured.getByRole("article").all()) {
+    await expect(card.getByRole("listitem")).toHaveCount(2);
+    await card.getByText("Evidence details").click();
+    await expect(card.locator("details a")).toHaveAttribute("href", /^https:\/\//u);
+  }
   await expect(page.locator('a[href="/account-deletion"]')).toHaveCount(0);
   await page.getByRole("link", { name: "Start a tower" }).click();
   await expect(page).toHaveURL(/\/sign-in\?next=%2Ftowers%2Fnew$/u);
