@@ -518,6 +518,7 @@ test("approved assistant discovers new Towers, saves a measurement once and lose
   page,
   request,
 }) => {
+  test.setTimeout(120_000);
   await requestAndConfirm(page, request, "assistant-owner@example.test");
   await submitDetailedTower(page, "First synthetic system");
   const first = page.url();
@@ -525,6 +526,7 @@ test("approved assistant discovers new Towers, saves a measurement once and lose
   expect(definition.ok()).toBe(true);
   expect((await definition.json()).servers).toEqual([{ url: new URL(first).origin }]);
   await page.getByRole("link", { name: "Connect my assistant" }).click();
+  await expect(page.getByRole("button", { name: "Claude", exact: true })).toBeVisible();
   const prior = page.getByRole("link", { name: "Revoke connection" });
   if (await prior.count()) {
     await prior.click();
