@@ -45,6 +45,9 @@ export async function SiteHeader(props: Readonly<{ status?: ReactNode }>): Promi
         ProtoTower
       </Link>
       <div className="nav-actions">
+        <Link className="nav-link" href="/explore">
+          Public towers
+        </Link>
         <Link className="nav-link" href="/protocols">
           Protocols
         </Link>
@@ -63,7 +66,7 @@ export function SiteFooter(): ReactNode {
     <footer>
       <div>
         <span>ProtoTower</span>
-        <span>Private goal towers · Versioned educational protocols</span>
+        <span>Goal towers · Versioned educational protocols</span>
       </div>
       <nav className="footer-links" aria-label="Privacy information">
         <Link href="/privacy">Privacy</Link>

@@ -80,6 +80,12 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: "${{ secrets.SUPABASE_ACCESS_TOKEN }}"
 
+      - name: Update hosted authentication email wording
+        run: node scripts/update-auth-email-copy.mjs
+        env:
+          SUPABASE_ACCESS_TOKEN: "${{ secrets.SUPABASE_ACCESS_TOKEN }}"
+          SUPABASE_PROJECT_ID: "${{ secrets.SUPABASE_PROJECT_ID }}"
+
   deploy-web:
     needs: [validate, migrate]
     if: >-
@@ -252,7 +258,7 @@ jobs:
             response.headers.get("content-security-policy")?.includes("'strict-dynamic'") === true,
           );
           await fetchWithRetry("/privacy", undefined, (_response, body) =>
-            body.includes("Privacy in the open beta") && body.includes("seven calendar days"),
+            body.includes("Your privacy on ProtoTower") && body.includes("seven calendar days"),
           );
           await fetchWithRetry("/account-deletion", undefined, (_response, body) =>
             body.includes("Request complete account deletion"),

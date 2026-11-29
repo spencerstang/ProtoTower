@@ -39,7 +39,7 @@ test("the mobile landing page keeps protocol browsing accessible", async ({ page
 
 test("privacy and deletion routes disclose the open-beta data lifecycle", async ({ page }) => {
   await page.goto("/privacy");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy in the open beta.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your privacy on ProtoTower.");
   await expect(page.getByText("seven calendar days")).toBeVisible();
   await expect(page.getByText(/does not sell personal data/u)).toBeVisible();
 

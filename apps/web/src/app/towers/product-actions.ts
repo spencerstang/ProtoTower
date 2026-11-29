@@ -13,7 +13,7 @@ import {
   replaceDefinition,
   replaceProtocolInDraft,
   replaceRhythm,
-  replaceVisibility,
+  categorySchema,
   calendarDateSchema,
   towerIdSchema,
   towerRevisionSchema,
@@ -129,10 +129,13 @@ export async function createConfiguredTower(formData: FormData): Promise<SetupAc
     );
   const input = validateSetupForm(formData, catalog);
   if (!input.ok) return { errors: input.errors };
+  const category = categorySchema.nullable().safeParse(formData.get("category") || null);
+  if (!category.success) return setupFailure("Choose a listed tower group.");
   const result = await (
     await createServerPersonalTowerRepository()
-  ).createConfigured({ title: input.title, draft: input.draft });
-  if (result.status === "available") redirect(`/towers/${result.value.id}`);
+  ).createConfigured({ title: input.title, draft: input.draft, category: category.data });
+  if (result.status === "available")
+    redirect(`/towers/${result.value.id}${input.draft.audience === "shared" ? "#sharing" : ""}`);
   if (result.status === "rejected" && result.reason === "limit_reached")
     return setupFailure("The twelve-tower limit has been reached.");
   return setupFailure("The setup could not be saved. Your responses have been kept; try again.");
@@ -177,7 +180,10 @@ export async function saveFinishedSetup(formData: FormData): Promise<SetupAction
     title: input.title,
     draft: input.draft,
   });
-  if (saved.status === "available") redirect(`/towers/${tower.id}?status=saved`);
+  if (saved.status === "available")
+    redirect(
+      `/towers/${tower.id}?status=saved${input.draft.audience === "shared" ? "#sharing" : ""}`,
+    );
   if (saved.status === "rejected" && saved.reason === "conflict")
     return setupFailure(
       "This tower changed in another request. Your responses have been kept; review the latest tower before saving.",
@@ -331,21 +337,6 @@ export async function saveTowerRhythm(formData: FormData): Promise<never> {
       current.draft,
       formString(formData, "cadence"),
       formStrings(formData, "customDate").filter((date) => date !== ""),
-    ),
-  );
-}
-
-export async function saveTowerVisibility(formData: FormData): Promise<never> {
-  const tower = await ownedTower(formString(formData, "towerId"));
-  sameRevision(tower, formData);
-  const current = configuredDraft(tower);
-  if (!current.ok) return persist(tower, current);
-  return persist(
-    tower,
-    replaceVisibility(
-      current.draft,
-      formString(formData, "audience"),
-      formString(formData, "identity") ?? "named",
     ),
   );
 }

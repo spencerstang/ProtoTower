@@ -2,7 +2,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { signOut } from "@/app/account/actions";
 import { getVerifiedPrincipal } from "@/lib/auth";
 import { createServerPersonalTowerRepository } from "@/lib/personal-towers";
-import { protocolStack } from "@protostack/tower-engine";
+import { protocolStack, categoryLabels, categorySchema } from "@protostack/tower-engine";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -63,22 +63,37 @@ export default async function TowersPage(props: {
             </Link>
           </div>
         ) : (
-          <ul className="tower-grid">
-            {result.value.map((tower) => {
-              const stack = protocolStack(tower);
+          <>
+            {[...categorySchema.options, null].map((key) => {
+              const members = result.value.filter((t) => t.category === key);
               return (
-                <li key={tower.id}>
-                  <Link href={`/towers/${tower.id}`}>
-                    <span>{tower.title}</span>
-                    <small>
-                      {stack.isDraft ? "Draft · " : ""}
-                      {stack.count} {stack.count === 1 ? "protocol" : "protocols"}
-                    </small>
-                  </Link>
-                </li>
+                members.length > 0 && (
+                  <section
+                    key={key ?? "ungrouped"}
+                    aria-label={key ? categoryLabels[key] : "Ungrouped"}
+                  >
+                    <h2>{key ? categoryLabels[key] : "Ungrouped"}</h2>{" "}
+                    <ul className="tower-grid">
+                      {members.map((tower) => {
+                        const stack = protocolStack(tower);
+                        return (
+                          <li key={tower.id}>
+                            <Link href={`/towers/${tower.id}`}>
+                              <span>{tower.title}</span>
+                              <small>
+                                {stack.isDraft ? "Draft · " : ""}
+                                {stack.count} {stack.count === 1 ? "protocol" : "protocols"}
+                              </small>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                )
               );
             })}
-          </ul>
+          </>
         )}
       </section>
       <SiteFooter />

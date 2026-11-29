@@ -1255,3 +1255,46 @@ button {
     display: none;
   }
 }
+
+.tower-groups {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-block: 1.4rem;
+}
+.tower-groups a {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+.tower-groups a:hover,
+.tower-groups a[aria-current="page"] {
+  background: var(--soft);
+  color: var(--accent-dark);
+}
+.publication-panel {
+  margin-block: 2rem;
+  padding: 1.25rem;
+  max-width: 45rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.publication-panel h2 {
+  margin-top: 0;
+}
+.publication-panel summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.stacked-form select {
+  width: 100%;
+  font: inherit;
+  padding: 0.65rem 0.85rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+}

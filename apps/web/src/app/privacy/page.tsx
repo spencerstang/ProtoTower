@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const metadata = {
   title: "Privacy",
-  description: "How the ProtoTower open beta handles account and tower data.",
+  description: "How ProtoTower handles account and tower data.",
 };
 
 export default function PrivacyPage() {
@@ -12,14 +12,13 @@ export default function PrivacyPage() {
 
   return (
     <main id="main-content">
-      <SiteHeader status="Open beta" />
+      <SiteHeader />
       <article className="legal-shell">
         <p className="eyebrow">Plain-language data notice</p>
-        <h1>Privacy in the open beta.</h1>
+        <h1>Your privacy on ProtoTower.</h1>
         <p className="legal-lede">
-          ProtoTower stores only the information needed to deliver private goal towers and bounded
-          practice check-ins. It does not sell personal data or use advertising, behavioral
-          analytics, outcomes scoring, or AI profiling.
+          Your towers start private. You choose which tower plans to publish. It does not sell
+          personal data or use advertising, behavioral analytics, outcomes scoring, or AI profiling.
         </p>
 
         <section>
@@ -38,12 +37,21 @@ export default function PrivacyPage() {
         </section>
 
         <section>
+          <h2>What sharing makes public</h2>
+          <p>
+            Publishing lists a copy of your tower in the public directory. Anyone can read its goal,
+            group, protocol titles and instructions, measurement names, and your pseudonym if
+            selected. Check-in values, practice history, and personal notes stay private. Make the
+            tower private to remove the public page. Other people may have saved a copy while it was
+            public.
+          </p>
+        </section>
+        <section>
           <h2>Why and where</h2>
           <p>
-            This information is used only to provide the service, secure your account, and operate
-            the open beta. Cloudflare hosts the application, Supabase provides authentication and
-            database storage, and Resend delivers authentication email. Email link and open tracking
-            remain disabled.
+            We use this information to run ProtoTower and secure your account. Cloudflare hosts the
+            application, Supabase provides authentication and database storage, and Resend delivers
+            authentication email. Email link and open tracking remain disabled.
           </p>
         </section>
 

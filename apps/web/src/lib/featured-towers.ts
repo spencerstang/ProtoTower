@@ -1,6 +1,8 @@
+import type { TowerCategory } from "@protostack/tower-engine";
 import type { MetricPresetKey } from "@protostack/outcomes-engine";
 
 export type FeaturedSetup = Readonly<{
+  category: TowerCategory;
   title: string;
   outcome: string;
   protocols: readonly Readonly<{ title: string; howTo: string }>[];
@@ -10,6 +12,7 @@ export type FeaturedSetup = Readonly<{
 export const featuredTowers = [
   {
     slug: "remember-names",
+    category: "skills",
     title: "Remember names after one introduction",
     protocols: [
       {
@@ -33,6 +36,7 @@ export const featuredTowers = [
   },
   {
     slug: "weight-goal",
+    category: "health",
     title: "Lose 7% of my starting weight in six months",
     protocols: [
       {
@@ -59,6 +63,7 @@ export const featuredTowers = [
   },
   {
     slug: "dog-trick",
+    category: "skills",
     title: "Teach my dog to play dead on cue",
     protocols: [
       {
