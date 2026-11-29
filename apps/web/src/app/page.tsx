@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { featuredTowers, featuredSetupPath } from "@/lib/featured-towers";
+import { categoryLabels, categorySchema } from "@protostack/tower-engine";
 import styles from "./homepage.module.css";
 
 export const metadata: Metadata = {
@@ -99,6 +100,16 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className={styles["browseGroups"]} aria-labelledby="groups-heading">
+        <h2 id="groups-heading">Explore public towers</h2>
+        <nav className="tower-groups" aria-label="Browse towers by group">
+          {categorySchema.options.map((key) => (
+            <Link key={key} href={`/explore?group=${key}`}>
+              {categoryLabels[key]}
+            </Link>
+          ))}
+        </nav>
+      </section>
       <SiteFooter />
     </main>
   );

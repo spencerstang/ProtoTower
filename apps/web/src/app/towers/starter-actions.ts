@@ -9,6 +9,7 @@ import {
   towerIdSchema,
 } from "@protostack/tower-engine";
 import type { Json } from "@protostack/database";
+import { categorySchema } from "@protostack/tower-engine";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -25,7 +26,11 @@ export async function createStarterTower(formData: FormData): Promise<void> {
   const matched = matchStarterIntent(formString(formData, "intent"));
   if (!matched.ok) redirect("/towers/new?error=invalid");
 
-  const result = await (await createServerPersonalTowerRepository()).createStarter(matched);
+  const group = categorySchema.nullable().safeParse(formData.get("category") || null);
+  if (!group.success) redirect("/towers/new?error=invalid");
+  const result = await (
+    await createServerPersonalTowerRepository()
+  ).createStarter({ ...matched, category: group.data });
   if (result.status === "available") redirect(`/towers/${result.value.id}`);
   if (result.status === "rejected" && result.reason === "limit_reached") {
     redirect("/towers/new?error=limit");

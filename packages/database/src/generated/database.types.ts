@@ -100,8 +100,15 @@ export type Database = {
           },
         ]
       }
+      public_tower_editions: {
+        Row: { id: string; title: string; category: string; byline: string | null; protocols: Json; measures: Json; published_at: string }
+        Insert: { id: string; title: string; category: string; byline?: string | null; protocols: Json; measures: Json; published_at?: string }
+        Update: { id?: string; title?: string; category?: string; byline?: string | null; protocols?: Json; measures?: Json; published_at?: string }
+        Relationships: []
+      }
       personal_towers: {
         Row: {
+          category: string | null
           audience: string
           cadence: string
           created_at: string
@@ -117,6 +124,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          category?: string | null
           audience?: string
           cadence?: string
           created_at?: string
@@ -132,6 +140,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          category?: string | null
           audience?: string
           cadence?: string
           created_at?: string
@@ -598,6 +607,10 @@ export type Database = {
         Args: { credential: string; tid?: string; payload?: Json }
         Returns: Json
       }
+      tower_public_preview: { Args: {tid:string}; Returns: Json }
+      manage_tower_publication: { Args: {tid:string; expected_revision:number; operation:string; group_key:string | null; attribution:string}; Returns: undefined }
+      create_grouped_tower: { Args: Database["public"]["Functions"]["create_configured_personal_tower"]["Args"] & {group_key:string | null}; Returns: string }
+      create_grouped_starter: { Args: {candidate_intent:string;candidate_match_key:string;group_key:string | null}; Returns:string }
       create_configured_personal_tower: {
         Args: {
           candidate_audience: string

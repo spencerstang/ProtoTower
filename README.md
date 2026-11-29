@@ -108,3 +108,5 @@ The proposed Systems Beta Validation scope and gate are in
 `docs/operations/milestone-6-gate.md`.
 
 The [agent access roadmap](docs/architecture/agent-access-and-group-learning.md) tracks user-facing feature parity. The first account connection supports Tower discovery and measurement additions through the OpenAPI definition served by each deployment at `/assistant-openapi.json`.
+
+Towers have one primary group: Health, Relationships, Money, or Skills. Owners can review and publish a copy in the public directory, then update or withdraw it. Check-ins and private notes stay with the owner.

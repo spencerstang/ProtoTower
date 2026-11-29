@@ -49,8 +49,8 @@ async function latestMagicLink(request: APIRequestContext, email: string): Promi
   const message = record(await response.json());
   const html = message?.["HTML"];
   if (typeof html !== "string") throw new Error("Captured email has no HTML body.");
-  expect(html).toContain("Welcome to the ProtoTower beta");
-  expect(html).toContain("some features are not functional yet");
+  expect(html).toContain("Welcome to ProtoTower");
+  expect(html).not.toMatch(/in beta|ProtoTower beta|not functional yet/iu);
   const href = html.match(/href="([^"]+)"/u)?.[1]?.replaceAll("&amp;", "&");
   if (!href) throw new Error("Captured email has no sign-in link.");
   return href;

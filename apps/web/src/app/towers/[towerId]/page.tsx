@@ -1,3 +1,4 @@
+import { TowerPublicationPanel } from "@/components/tower-publication-panel";
 import { LibraryBlockNoteForm } from "@/components/library-block-note-form";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { StarterTowerPanel } from "@/components/starter-tower-panel";
@@ -34,6 +35,7 @@ import {
 } from "../actions";
 
 const errorMessages = {
+  publication: "Choose a group and review the tower before publishing.",
   invalid: "That change was invalid. Refresh the page and try again.",
   "protocol-note-invalid": "The protocol note could not be saved. Review the note and try again.",
   "practice-invalid": "That practice date or request was invalid. Review the date and try again.",
@@ -54,6 +56,9 @@ const errorMessages = {
 } as const;
 
 const statusMessages = {
+  published: "Your tower is public.",
+  unpublished: "Your tower is private.",
+  "group-saved": "Tower group saved.",
   "protocol-note-saved": "My version saved.",
   "practice-recorded": "Practice recorded.",
   "practice-undone": "Practice record removed.",
@@ -221,6 +226,7 @@ export default async function TowerDetailPage(props: {
           </p>
         ) : null}
 
+        <TowerPublicationPanel tower={tower} />
         {starter ? (
           starterSurface ? (
             <StarterTowerPanel tower={tower} surface={starterSurface} catalog={protocols} />

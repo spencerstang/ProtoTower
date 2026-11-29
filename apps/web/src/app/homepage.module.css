@@ -243,3 +243,13 @@
     margin: -0.5rem auto 0;
   }
 }
+
+.browseGroups {
+  width: var(--frame);
+  margin: 0 auto;
+  padding-bottom: 4rem;
+}
+.browseGroups h2 {
+  font-size: clamp(1.7rem, 3vw, 2.75rem);
+  letter-spacing: -0.045em;
+}

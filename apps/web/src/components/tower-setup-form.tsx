@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { TowerGroupSelect } from "./tower-group-select";
 import type { FeaturedSetup } from "@/lib/featured-towers";
 import type { PublishedProtocol } from "@protostack/protocol-engine";
 import type { SetupAction, SetupFieldError } from "@/lib/setup-form-state";
@@ -212,6 +213,7 @@ export function TowerSetupForm(props: {
           autoComplete="off"
         />
         {fieldError("definition")}
+        {!props.towerId && <TowerGroupSelect category={props.featured?.category} />}
       </section>
 
       <section aria-labelledby="setup-protocols">
@@ -407,20 +409,21 @@ export function TowerSetupForm(props: {
           </label>
           <label>
             <input type="radio" name="audience" value="shared" />
-            Shared
+            Review for public sharing
           </label>
           <div className="identity-choice">
             <p className="form-help">Named or anonymous applies only when this tower is shared.</p>
             <label>
               <input type="radio" name="identity" value="named" defaultChecked />
-              Named
+              My account pseudonym, if set
             </label>
             <label>
               <input type="radio" name="identity" value="anonymous" />
               Anonymous
             </label>
             <p className="form-help">
-              Sharing with other people is not available yet. This choice is saved for when it is.
+              After saving, review the public copy and choose Publish tower. Until then, your tower
+              is private.
             </p>
           </div>
         </fieldset>

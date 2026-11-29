@@ -29,8 +29,8 @@ export default async function AccountPage(props: {
         <h1 id="account-heading">Choose how ProtoTower addresses you.</h1>
         <Link href="/account/assistant">Connect my assistant</Link>
         <p>
-          Use a pseudonym instead of your legal name. It stays private for now and is not a public
-          handle, search key, or proof of identity.
+          Choose a pseudonym for your account. You can display it on a public tower when you
+          publish.
         </p>
         {searchParams["error"] === "invalid" ? (
           <p className="notice notice-error" role="alert">

@@ -627,3 +627,30 @@ test("a featured tower survives sign-in and saves its editable stack", async ({
     page.getByRole("spinbutton", { name: "New names recalled the next day (%)", exact: true }),
   ).toBeVisible();
 });
+
+test("the owner publishes a reviewed stack and can withdraw its public page", async ({
+  page,
+  request,
+  browser,
+}) => {
+  await requestAndConfirm(page, request, "public-stack@example.test", {
+    destination: "/towers/new/detailed?featured=remember-names",
+  });
+  await page.getByLabel("Tower group").selectOption("relationships");
+  await page.getByRole("button", { name: "Create tower", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Group and visibility" });
+  await panel.getByText("Review for publication").click();
+  await panel.getByRole("button", { name: "Publish tower", exact: true }).click();
+  const url = await panel.getByRole("link", { name: "Open public tower" }).getAttribute("href");
+  if (!url) throw new Error("Missing public URL");
+  const visitor = await browser.newPage();
+  await visitor.goto("/explore?group=relationships");
+  await visitor.getByRole("link", { name: /Remember names after one introduction/u }).click();
+  await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
+    "Remember names after one introduction",
+  );
+  await panel.getByRole("button", { name: "Make private" }).click();
+  await expect(panel.getByText("Only you can see this tower.")).toBeVisible();
+  expect((await visitor.goto(url))?.status()).toBe(404);
+  await visitor.close();
+});

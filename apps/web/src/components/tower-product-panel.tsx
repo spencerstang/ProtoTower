@@ -12,7 +12,6 @@ import {
   cadenceChoiceLabels,
   cadencePeriodLabels,
   maximumTowerProtocols,
-  visibilityLabel,
   type PersonalTower,
   type TowerCadence,
 } from "@protostack/tower-engine";
@@ -29,7 +28,6 @@ import {
   saveTowerDefinition,
   saveTowerProtocol,
   saveTowerRhythm,
-  saveTowerVisibility,
 } from "@/app/towers/product-actions";
 import type { SetupStarter } from "./tower-setup-form";
 
@@ -74,9 +72,7 @@ export function TowerProductPanel(props: {
 
   return (
     <div className="product-panel">
-      <p className="tower-meta">
-        {cadenceChoiceLabels[tower.cadence]} · {visibilityLabel(tower.audience, tower.identity)}
-      </p>
+      <p className="tower-meta">{cadenceChoiceLabels[tower.cadence]}</p>
       {tower.definition ? <p>{tower.definition}</p> : null}
 
       <section aria-labelledby="configured-blocks-heading">
@@ -515,64 +511,6 @@ export function TowerProductPanel(props: {
           ))}
           <button className="secondary-action" type="submit">
             Save specific dates
-          </button>
-        </form>
-      </section>
-
-      <section aria-labelledby="visibility-heading">
-        <h2 id="visibility-heading">Visibility</h2>
-        <form action={saveTowerVisibility} className="stacked-form">
-          <input type="hidden" name="towerId" value={tower.id} />
-          <input type="hidden" name="revision" value={tower.revision} />
-          <fieldset className="visibility-fieldset">
-            <legend>Who can see it</legend>
-            <label>
-              <input
-                type="radio"
-                name="audience"
-                value="private"
-                defaultChecked={tower.audience === "private"}
-              />
-              Private
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="audience"
-                value="shared"
-                defaultChecked={tower.audience === "shared"}
-              />
-              Shared
-            </label>
-            <div className="identity-choice">
-              <p className="form-help">
-                Named or anonymous applies only when this tower is shared.
-              </p>
-              <label>
-                <input
-                  type="radio"
-                  name="identity"
-                  value="named"
-                  defaultChecked={tower.identity !== "anonymous"}
-                />
-                Named
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="identity"
-                  value="anonymous"
-                  defaultChecked={tower.identity === "anonymous"}
-                />
-                Anonymous
-              </label>
-              <p className="form-help">
-                Sharing with other people is not available yet. This choice is saved for when it is.
-              </p>
-            </div>
-          </fieldset>
-          <button className="secondary-action" type="submit">
-            Save visibility
           </button>
         </form>
       </section>

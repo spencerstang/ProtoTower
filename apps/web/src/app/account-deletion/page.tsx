@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const metadata = {
   title: "Account deletion",
-  description: "How ProtoTower beta users request deletion of their account and private data.",
+  description: "How ProtoTower users request deletion of their account and private data.",
 };
 
 export default function AccountDeletionPage() {
@@ -12,12 +12,12 @@ export default function AccountDeletionPage() {
 
   return (
     <main id="main-content">
-      <SiteHeader status="Open beta" />
+      <SiteHeader />
       <article className="legal-shell">
         <p className="eyebrow">Your account</p>
         <h1>Request complete account deletion.</h1>
         <p className="legal-lede">
-          The beta uses a verified, operator-assisted deletion process. You do not need to include
+          Our team verifies your request before deleting your account. You do not need to include
           tower titles, practice dates, tokens, or other private content in your request.
         </p>
 

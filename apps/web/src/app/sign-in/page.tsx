@@ -13,7 +13,7 @@ export default async function SignInPage(props: {
 
   return (
     <main id="main-content">
-      <SiteHeader status="Open beta" />
+      <SiteHeader />
       <section className="auth-shell" aria-labelledby="sign-in-heading">
         <p className="eyebrow">Private goal towers</p>
         <h1 id="sign-in-heading">Create an account or sign in.</h1>

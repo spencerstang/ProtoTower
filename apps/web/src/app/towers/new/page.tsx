@@ -1,3 +1,4 @@
+import { TowerGroupSelect } from "@/components/tower-group-select";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { createStarterTower } from "@/app/towers/starter-actions";
 import { signInPath } from "@/lib/auth-return";
@@ -52,6 +53,7 @@ export default async function NewTowerPage(props: {
               Examples: Sleep better, Work out 3x/week. If there is no match, you can set up the
               saved tower yourself.
             </p>
+            <TowerGroupSelect />
             {error ? (
               <p className="form-error" role="alert">
                 {error}

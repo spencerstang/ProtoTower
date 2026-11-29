@@ -8,6 +8,7 @@ import {
   type SaveTowerInput,
   type SaveTowerSetupInput,
   type TowerId,
+  type TowerCategory,
   type TowerMutationRejection,
   type TowerMutationResult,
   type TowerProtocolDraft,
@@ -28,7 +29,7 @@ type TowerMetricRow = Database["public"]["Tables"]["tower_metrics"]["Row"];
 type ProviderError = Readonly<{ code?: string; message: string }>;
 
 const towerColumns =
-  "id,owner_id,title,definition,cadence,audience,identity_mode,custom_dates,intent_text,starter_match_key,revision,created_at,updated_at";
+  "id,owner_id,category,title,definition,cadence,audience,identity_mode,custom_dates,intent_text,starter_match_key,revision,created_at,updated_at";
 
 function parseTower(
   row: TowerRow,
@@ -39,6 +40,7 @@ function parseTower(
   return parsePersonalTower({
     id: row.id,
     title: row.title,
+    category: row.category,
     definition: row.definition,
     cadence: row.cadence,
     customDates: row.custom_dates,
@@ -279,14 +281,14 @@ export function createPersonalTowerRepository(
       input: ConfiguredTowerWrite,
     ): Promise<TowerMutationResult<PersonalTower>> {
       if (!client) return { status: "unavailable" };
-      const { data, error } = await client.rpc("create_configured_personal_tower", {
+      const { data, error } = await client.rpc("create_grouped_tower", {
+        group_key: input.category ?? null,
         candidate_title: input.title,
         ...setupPayload(input.draft),
       });
       if (error) return mutationFailure("create_configured", error);
-      const row = data[0];
-      if (!row) return { status: "unavailable" };
-      const loaded = await loadTower(client, row.id);
+      if (!data) return { status: "unavailable" };
+      const loaded = await loadTower(client, data);
       if (loaded.status === "unavailable") return { status: "unavailable" };
       if (!loaded.value) return { status: "unavailable" };
       return { status: "available", value: loaded.value };
@@ -295,16 +297,17 @@ export function createPersonalTowerRepository(
     async createStarter(input: {
       intent: string;
       matchKey: StarterMatchKey;
+      category?: TowerCategory | null;
     }): Promise<TowerMutationResult<PersonalTower>> {
       if (!client) return { status: "unavailable" };
-      const { data, error } = await client.rpc("create_starter_tower", {
+      const { data, error } = await client.rpc("create_grouped_starter", {
+        group_key: input.category ?? null,
         candidate_intent: input.intent,
         candidate_match_key: input.matchKey,
       });
       if (error) return mutationFailure("create_starter", error);
-      const row = data[0];
-      if (!row) return { status: "unavailable" };
-      const loaded = await loadTower(client, row.id);
+      if (!data) return { status: "unavailable" };
+      const loaded = await loadTower(client, data);
       if (loaded.status === "unavailable") return { status: "unavailable" };
       if (!loaded.value) return { status: "unavailable" };
       return { status: "available", value: loaded.value };

@@ -1,5 +1,6 @@
 import { protocolIdSchema, type ProtocolId } from "@protostack/protocol-engine";
 import { z } from "zod";
+import { categorySchema, type TowerCategory } from "./publication";
 import { assertPlainLine } from "./plain-line";
 import { starterMatchKeys, type StarterMatchKey } from "./starter";
 import {
@@ -56,6 +57,7 @@ export const personalTowerSchema = z
   .object({
     id: towerIdSchema,
     title: towerTitleSchema,
+    category: categorySchema.nullable().default(null),
     definition: towerDefinitionSchema.default(null),
     cadence: towerCadenceSchema.default("weekly"),
     customDates: z.array(calendarDateSchema).max(24).default([]),
@@ -143,6 +145,7 @@ export type DeleteTowerInput = Readonly<{
 }>;
 
 export type ConfiguredTowerWrite = Readonly<{
+  category?: TowerCategory | null;
   title: TowerTitle;
   draft: TowerSetupDraft;
 }>;
@@ -162,6 +165,7 @@ export interface PersonalTowerRepository {
   createStarter(input: {
     intent: string;
     matchKey: StarterMatchKey;
+    category?: TowerCategory | null;
   }): Promise<TowerMutationResult<PersonalTower>>;
   save(input: SaveTowerInput): Promise<TowerMutationResult<PersonalTower>>;
   saveSetup(input: SaveTowerSetupInput): Promise<TowerMutationResult<PersonalTower>>;
@@ -281,3 +285,5 @@ export {
 export type { AdherenceStatus, StarterMatch, StarterMatchKey } from "./starter";
 
 export const towerEngineStatus = "authenticated-goal-towers" as const;
+
+export * from "./publication";
