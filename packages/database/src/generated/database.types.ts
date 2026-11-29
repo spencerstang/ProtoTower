@@ -604,6 +604,10 @@ export type Database = {
         Returns: Json
       }
       assistant_resource: {Args:{credential:string;kind:string;verb:string;tid:string|null;child:string|null;input:Json;request_key?:string};Returns:Json}
+      my_reminder_subscriptions:{Args:Record<PropertyKey,never>;Returns:Json}
+      ack_agent_reminder:{Args:{credential:string;tid:string;period_date:string};Returns:boolean}
+      agent_event_dispatch:{Args:{ticket:string;op:string;accepted?:boolean};Returns:Json}
+      agent_event_subscription:{Args:{credential:string;op:string;callback:string;signer:string|null;pump_origin:string};Returns:Json}
       oauth_client_manage: {Args:{op:string;client?:string;label?:string;callback?:string;confidential?:boolean};Returns:Json}
       oauth_consent:{Args:{client:string;callback:string;challenge:string;requested:string[];resource:string};Returns:string}
       oauth_exchange:{Args:{client:string;secret:string|null;kind:string;token:string;callback:string|null;verifier:string|null;audience:string};Returns:Json}

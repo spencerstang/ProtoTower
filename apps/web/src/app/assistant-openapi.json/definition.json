@@ -5675,6 +5675,95 @@
           }
         }
       }
+    },
+    "/api/v1/reminders/acknowledge": {
+      "post": {
+        "operationId": "acknowledgeReminder",
+        "description": "Call after delivering a private reminder. Use its ID as Idempotency-Key. Repeating the acknowledgement is safe.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": ["id"]
+              },
+              "example": {
+                "id": "00000000-0000-4000-8000-000000000001/2026-12-01"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Delivery recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "acknowledged": {
+                      "const": true
+                    }
+                  },
+                  "required": ["id", "acknowledged"]
+                },
+                "example": {
+                  "id": "00000000-0000-4000-8000-000000000001/2026-12-01",
+                  "acknowledged": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

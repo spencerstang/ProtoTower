@@ -1,3 +1,5 @@
+import { eventMethod } from "@/lib/assistant-events";
+import { POST as acknowledge } from "../api/v1/reminders/acknowledge/route";
 import { issuer } from "@/lib/oauth";
 import { resourceTools, resources, runResource } from "@/lib/assistant-resources";
 import { callEntryTool, entryTools } from "@/lib/entry-tools";
@@ -10,6 +12,17 @@ const methods = spec.paths["/api/v1/assistant"];
 const towerId = { type: "string", format: "uuid" };
 const proposal = methods.post.requestBody.content["application/json"].schema;
 const tools = [
+  {
+    name: "acknowledgeReminder",
+    description:
+      "After delivering a private reminder, acknowledge its ID to remove it from this connection’s feed.",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string" } },
+      required: ["id"],
+      additionalProperties: false,
+    },
+  },
   ...resourceTools,
   ...entryTools,
   {
@@ -88,10 +101,14 @@ export async function POST(request: Request) {
   if (message["method"] === "initialize")
     return result({
       protocolVersion: version,
-      capabilities: { tools: {} },
+      capabilities: { tools: {}, events: {} },
       serverInfo: { name: "ProtoTower", version: "1.0.0" },
     });
   if (message["method"] === "ping") return result({});
+  if (message["method"].startsWith("events/")) {
+    const reply = await eventMethod(message["method"], message["params"], authorization);
+    return Response.json({ jsonrpc: "2.0", id, ...reply }, { headers });
+  }
   if (message["method"] === "tools/list") return result({ tools });
   if (message["method"] !== "tools/call") return error(-32601, "Unknown method");
   const p = message["params"];
@@ -101,7 +118,19 @@ export async function POST(request: Request) {
   if (tid !== undefined && typeof tid !== "string") return error(-32602, "Invalid tower ID");
   if (typeof tid === "string") endpoint.searchParams.set("towerId", tid);
   let response: Response;
-  if (p["name"] === "readTowers" && !Object.keys(body).length)
+  if (p["name"] === "acknowledgeReminder" && typeof args["id"] === "string")
+    response = await acknowledge(
+      new Request(request.url, {
+        method: "POST",
+        headers: {
+          authorization,
+          "Idempotency-Key": args["id"],
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ id: args["id"] }),
+      }),
+    );
+  else if (p["name"] === "readTowers" && !Object.keys(body).length)
     response = tid ? await read(new Request(endpoint, { headers: { authorization } })) : listing;
   else if (p["name"] === "listDueReminders" && !Object.keys(args).length)
     response = await reminders(request);

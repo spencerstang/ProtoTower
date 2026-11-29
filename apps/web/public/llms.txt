@@ -9,3 +9,6 @@ Connect a private assistant under /account/assistant. Store the key in the clien
 - Measurement entries: use /api/v1/towers/{towerId}/entries. POST requires Idempotency-Key. Reuse the same key and body when retrying. Use /bulk for an atomic batch. Entry mutations require a matching permission.
 
 OAuth clients can register an exact callback URL at /account/assistant. Discover the authorization server at /.well-known/oauth-authorization-server and MCP resource at /.well-known/oauth-protected-resource/mcp. Use the authorization code flow with S256 PKCE. Save the rotated refresh token after each refresh.
+
+Private reminders: discover tower.checkin_due with events/list on /mcp. Subscribe or renew with events/subscribe and the signing secret in the private delivery configuration. On receipt, use listDueReminders to obtain measurement labels. Deduplicate stable event IDs and wait for the user’s answer before logging values. Stop with events/unsubscribe. Webhook delivery requires a verified HTTPS receiver on an approved provider origin.
+Scheduled clients: call listDueReminders. After successful private delivery use acknowledgeReminder, or POST /api/v1/reminders/acknowledge with {"id":"<reminder ID>"} and the same ID as Idempotency-Key. Acknowledgements apply only to that connection.

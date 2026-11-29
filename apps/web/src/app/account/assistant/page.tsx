@@ -37,6 +37,29 @@ export default async function AssistantPage({
   const oauth = oauthClient
     .array()
     .safeParse((await client?.rpc("oauth_client_manage", { op: "list" }))?.data);
+  const deliveries = await client?.rpc("my_reminder_subscriptions");
+  const subscriptions = Array.isArray(deliveries?.data)
+    ? deliveries.data.flatMap((row) => {
+        if (
+          !row ||
+          typeof row !== "object" ||
+          Array.isArray(row) ||
+          typeof row.id !== "string" ||
+          typeof row.host !== "string" ||
+          typeof row.expires !== "string"
+        )
+          return [];
+        return [
+          {
+            id: row.id,
+            host: row.host,
+            verified: row.verified === true,
+            expires: row.expires,
+            last: typeof row.lastAccepted === "string" ? row.lastAccepted : null,
+          },
+        ];
+      })
+    : [];
   const action = manage;
   const { result, confirm } = await searchParams;
   const messages: Readonly<Record<string, string>> = {
@@ -58,6 +81,20 @@ export default async function AssistantPage({
             {result && messages[result] && <p role="status">{messages[result]}</p>}
             <Connect active={view.data.active} />
             <OAuthRegister />
+            {subscriptions.length > 0 && (
+              <section aria-label="Reminder destinations">
+                <h2>Reminder destinations</h2>
+                <ul>
+                  {subscriptions.map((s) => (
+                    <li key={s.id}>
+                      {s.host} · {s.verified ? "Verified" : "Awaiting verification"} · expires{" "}
+                      {s.expires.slice(0, 10)} UTC.{" "}
+                      {s.last ? "Last reminder accepted " + s.last : "No check-ins delivered yet."}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {oauth.success &&
               oauth.data.map((c) => (
                 <form key={c.id} action={revokeClient}>

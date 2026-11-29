@@ -40,7 +40,7 @@ export async function readFlow() {
     return null;
   }
 }
-export async function readSmallBody(request: Request, limit: number) {
+export async function readSmallBody(request: Request | Response, limit: number) {
   const reader = request.body?.getReader();
   if (!reader) return null;
   const chunks: number[] = [];
