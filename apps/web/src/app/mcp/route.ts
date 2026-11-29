@@ -1,3 +1,4 @@
+import { issuer } from "@/lib/oauth";
 import { resourceTools, resources, runResource } from "@/lib/assistant-resources";
 import { callEntryTool, entryTools } from "@/lib/entry-tools";
 import { GET as reminders } from "../api/v1/reminders/route";
@@ -45,7 +46,15 @@ export async function POST(request: Request) {
   // Validate the credential even for discovery and initialization.
   const endpoint = new URL("/api/v1/assistant", request.url);
   const listing = await read(new Request(endpoint, { headers: { authorization } }));
-  if (!listing.ok) return listing;
+  if (!listing.ok) {
+    const base = issuer();
+    if (listing.status === 401 && base)
+      listing.headers.set(
+        "WWW-Authenticate",
+        'Bearer resource_metadata="' + base + '/.well-known/oauth-protected-resource/mcp"',
+      );
+    return listing;
+  }
   let id: unknown = null;
   const error = (code: number, message: string, status = 200) =>
     Response.json({ jsonrpc: "2.0", id, error: { code, message } }, { status, headers });

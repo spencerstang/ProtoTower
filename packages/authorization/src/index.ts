@@ -79,3 +79,4 @@ export function authorizeOwner(principal: Principal, ownerId: PrincipalId): Auth
     ? { allowed: true, reason: "owner" }
     : { allowed: false, reason: "owner_mismatch" };
 }
+export * from "./oauth";

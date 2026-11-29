@@ -8,7 +8,7 @@ const guides = {
     label: "Open Grok connectors",
     steps: [
       "Choose New Connector, then Custom. Name it ProtoTower and enter the server address below.",
-      "If your client offers a private token field, select Bearer and paste your connection key. A client that offers only a sign-in flow needs OAuth support.",
+      "If your client offers a private token field, select Bearer and paste your connection key. For OAuth, choose the sign-in option, copy the callback URL, then use Connect using OAuth sign-in below.",
     ],
   },
   ChatGPT: {
@@ -135,6 +135,10 @@ export function Connect({ active }: { active: boolean }) {
           </label>
           <input id="connection-address" readOnly value={address} />
           <Copy value={address} label="Copy address" />
+          <p>
+            <a href="#oauth-client">Use OAuth sign-in</a> to authorize your assistant from your
+            account.
+          </p>
           <h3>Your private connection key</h3>
           {!active && !token && (
             <label>

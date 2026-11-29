@@ -1,3 +1,6 @@
+import { OAuthRegister } from "./oauth-register";
+import { revokeClient } from "./oauth-actions";
+import { oauthClient } from "@protostack/authorization";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import Link from "next/link";
 import { getVerifiedPrincipal } from "@/lib/auth";
@@ -31,6 +34,9 @@ export default async function AssistantPage({
           : [];
       })
     : [];
+  const oauth = oauthClient
+    .array()
+    .safeParse((await client?.rpc("oauth_client_manage", { op: "list" }))?.data);
   const action = manage;
   const { result, confirm } = await searchParams;
   const messages: Readonly<Record<string, string>> = {
@@ -51,6 +57,21 @@ export default async function AssistantPage({
           <>
             {result && messages[result] && <p role="status">{messages[result]}</p>}
             <Connect active={view.data.active} />
+            <OAuthRegister />
+            {oauth.success &&
+              oauth.data.map((c) => (
+                <form key={c.id} action={revokeClient}>
+                  <input type="hidden" name="client" value={c.id} />
+                  <details>
+                    <summary>
+                      {c.name} · {c.connected ? "Connected" : "Registered"}
+                    </summary>
+                    <p>Client ID {c.id}</p>
+                    <p>Callback {c.redirectUri}</p>
+                    <button className="secondary-action">Revoke {c.name} and remove client</button>
+                  </details>
+                </form>
+              ))}
             {view.data.expires && (
               <section aria-label="Connection details">
                 <p>

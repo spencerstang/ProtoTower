@@ -7,3 +7,5 @@ Connect a private assistant under /account/assistant. Store the key in the clien
 - [Assistant API](/api/v1/assistant): list towers, read one tower, propose or save a measurement definition.
 - [Due check-ins](/api/v1/reminders): schedule a daily private assistant task to call listDueReminders and deliver each stable ID once.
 - Measurement entries: use /api/v1/towers/{towerId}/entries. POST requires Idempotency-Key. Reuse the same key and body when retrying. Use /bulk for an atomic batch. Entry mutations require a matching permission.
+
+OAuth clients can register an exact callback URL at /account/assistant. Discover the authorization server at /.well-known/oauth-authorization-server and MCP resource at /.well-known/oauth-protected-resource/mcp. Use the authorization code flow with S256 PKCE. Save the rotated refresh token after each refresh.

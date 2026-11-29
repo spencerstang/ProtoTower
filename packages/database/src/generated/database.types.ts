@@ -604,6 +604,9 @@ export type Database = {
         Returns: Json
       }
       assistant_resource: {Args:{credential:string;kind:string;verb:string;tid:string|null;child:string|null;input:Json;request_key?:string};Returns:Json}
+      oauth_client_manage: {Args:{op:string;client?:string;label?:string;callback?:string;confidential?:boolean};Returns:Json}
+      oauth_consent:{Args:{client:string;callback:string;challenge:string;requested:string[];resource:string};Returns:string}
+      oauth_exchange:{Args:{client:string;secret:string|null;kind:string;token:string;callback:string|null;verifier:string|null;audience:string};Returns:Json}
       assistant_entries: { Args: {credential:string; operation:string; tid:string; input:Json; request_key?:string}; Returns:Json }
       set_new_assistant_permissions: { Args:{selected_scopes:string[];valid_days?:number}; Returns:Json }
       my_agent_observations: {Args:{tid:string}; Returns:Json}
