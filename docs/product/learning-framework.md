@@ -33,6 +33,6 @@ The following details support the user's direction; they are not substitutes for
 
 ## Minimum useful tower and product presentation
 
-The minimum useful starting point remains one goal, two relevant protocols and one outcome; grow from there. Two is an onboarding target, not a maximum or a reason to recommend irrelevant protocols. Initial setup and later expansion should support substantial protocol stacks.
+A tower stacks at least two distinct protocols around one goal and tracks an outcome. A goal saved with zero or one protocol is a draft. A published protocol appearing in both practice and setup counts once. Initial setup and later expansion should support substantial protocol stacks.
 
 Present goals/systems, protocols/treatments and outcomes/measurements in terms users understand. Technical storage roles must not obscure what was done, what changed, or how success is evaluated. Preserve the core pattern in future APIs, discovery formats, agent workflows and analytics.

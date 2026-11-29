@@ -7,13 +7,18 @@ test("public landing page introduces towers and opens the sign-in path for new u
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find what works for you.");
   await expect(
     page.getByRole("list", { name: "Parts of a tower" }).getByRole("listitem"),
-  ).toHaveText(["Goal", "Protocol", "Outcome"]);
+  ).toHaveText(["Goal", "Protocols", "Outcome"]);
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect(page.getByText("Account", { exact: true })).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "Remember more of what you read." }),
   ).toBeVisible();
 
+  const example = page.getByRole("region", { name: "Remember more of what you read." });
+  await expect(example.locator("dt")).toHaveText(["Protocol 1", "Protocol 2", "Outcome"]);
+  await expect(example.getByText("Retrieval practice")).toBeVisible();
+  await expect(example.getByText("Explain it aloud")).toBeVisible();
+  await expect(page.locator('a[href="/account-deletion"]')).toHaveCount(0);
   await page.getByRole("link", { name: "Start a tower" }).click();
   await expect(page).toHaveURL(/\/sign-in\?next=%2Ftowers%2Fnew$/u);
 });

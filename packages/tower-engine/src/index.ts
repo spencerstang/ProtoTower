@@ -110,6 +110,16 @@ export const personalTowerSchema = z
   });
 export type PersonalTower = Readonly<z.infer<typeof personalTowerSchema>>;
 
+export const minimumStackProtocols = 2;
+
+export function protocolStack(tower: Pick<PersonalTower, "items" | "protocols">) {
+  const identities = new Set<string>(tower.items.map((item) => item.protocolId));
+  for (const protocol of tower.protocols) {
+    identities.add(protocol.sourceProtocolId ?? protocol.id);
+  }
+  return { count: identities.size, isDraft: identities.size < minimumStackProtocols };
+}
+
 export type TowerQueryResult<T> =
   Readonly<{ status: "available"; value: T }> | Readonly<{ status: "unavailable" }>;
 

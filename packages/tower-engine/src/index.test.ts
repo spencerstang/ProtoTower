@@ -1,4 +1,5 @@
 import { protocolIdSchema } from "@protostack/protocol-engine";
+import { storedTowerProtocolSchema } from "./setup";
 import { describe, expect, it } from "vitest";
 import {
   addTowerItem,
@@ -8,6 +9,7 @@ import {
   moveTowerItem,
   parsePersonalTower,
   parseTowerTitle,
+  protocolStack,
   removeTowerItem,
 } from "./index";
 
@@ -50,6 +52,32 @@ describe("tower domain", () => {
         items: [tower.items[0], { protocolId: protocolOne, protocolVersion: 1, position: 3 }],
       }),
     ).toThrow();
+  });
+
+  it("recognizes a stack only after two distinct protocols across both storage formats", () => {
+    const saved = parsePersonalTower(tower);
+    const first = saved.items.slice(0, 1);
+    const custom = storedTowerProtocolSchema.parse({
+      id: "30000000-0000-4000-8000-000000000001",
+      title: "Explain aloud",
+      howTo: "Use an example.",
+      position: 1,
+      personalNote: null,
+      sourceProtocolId: null,
+      sourceProtocolVersion: null,
+    });
+    expect(protocolStack({ items: [], protocols: [] })).toEqual({ count: 0, isDraft: true });
+    expect(
+      protocolStack({
+        items: first,
+        protocols: [{ ...custom, sourceProtocolId: protocolOne, sourceProtocolVersion: 2 }],
+      }),
+    ).toEqual({ count: 1, isDraft: true });
+    expect(protocolStack({ items: first, protocols: [custom] })).toEqual({
+      count: 2,
+      isDraft: false,
+    });
+    expect(protocolStack(saved)).toEqual({ count: 2, isDraft: false });
   });
 
   it("enforces the per-owner tower limit", () => {

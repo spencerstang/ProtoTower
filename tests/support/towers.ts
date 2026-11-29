@@ -10,7 +10,7 @@ export async function submitDetailedTower(page: Page, title: string): Promise<vo
   await page
     .getByRole("checkbox", { name: "Goal complete (complete or incomplete)", exact: true })
     .check();
-  await page.getByRole("button", { name: "Create tower", exact: true }).click();
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page).toHaveURL(/\/towers\/[0-9a-f-]{36}$/u);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
 }

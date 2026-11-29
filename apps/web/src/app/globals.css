@@ -1,13 +1,17 @@
 :root {
   color-scheme: light;
-  --ink: #15211c;
-  --muted: #56665e;
-  --paper: #f7f7f2;
+  --ink: #141126;
+  --muted: #514b60;
+  --paper: #f7f4f1;
+  --frame: min(100% - clamp(2rem, 8vw, 7rem), 88rem);
+  --action-fill: #ddc4ff;
+  --action-ink: #1d1334;
+  --action-hover: #eee0ff;
   --surface: #ffffff;
-  --line: #d9dfda;
-  --accent: #1f6f52;
-  --accent-dark: #164e3b;
-  --soft: #e8f2ed;
+  --line: #d3cbd8;
+  --accent: #543da1;
+  --accent-dark: #40267f;
+  --soft: #eee7f8;
 }
 
 * {
@@ -20,8 +24,7 @@ html {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at top right, rgba(31, 111, 82, 0.12), transparent 32rem), var(--paper);
+  background: var(--paper);
   color: var(--ink);
   font-family:
     Inter,
@@ -64,7 +67,7 @@ main {
 .tower-shell,
 .legal-shell,
 footer {
-  width: min(1120px, calc(100% - 2rem));
+  width: min(70rem, var(--frame));
   margin-inline: auto;
 }
 
@@ -72,11 +75,11 @@ footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.25rem 0;
+  padding: 0.8rem 0;
+  width: var(--frame);
 }
 
 .wordmark {
-  font-size: 1.2rem;
   font-weight: 800;
   text-decoration: none;
   letter-spacing: -0.03em;
@@ -84,14 +87,10 @@ footer {
 
 .nav-actions {
   display: flex;
-  gap: 1rem;
   align-items: center;
 }
 
 .nav-link {
-  font-size: 0.92rem;
-  font-weight: 750;
-  color: var(--muted);
   text-decoration: none;
 }
 
@@ -104,9 +103,6 @@ footer {
 }
 
 .account-menu summary {
-  font-size: 0.92rem;
-  font-weight: 750;
-  color: var(--muted);
   cursor: pointer;
   list-style: none;
 }
@@ -125,6 +121,63 @@ footer {
   color: var(--accent-dark);
 }
 
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  font-size: clamp(1.3rem, 2.25vw, 2rem);
+  line-height: 1;
+}
+
+.brand-mark {
+  position: relative;
+  display: block;
+  width: 1.05em;
+  flex: 0 0 1.05em;
+  height: 1em;
+  color: var(--accent);
+}
+
+.brand-mark span {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.38em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.brand-mark span + span {
+  top: 0.32em;
+  clip-path: polygon(0 0, 50% 45%, 100% 0, 100% 38%, 50% 83%, 0 38%);
+}
+
+.brand-mark span:last-child {
+  top: 0.56em;
+}
+
+.nav-actions {
+  gap: clamp(0.8rem, 3vw, 2.5rem);
+}
+
+.nav-link,
+.account-menu summary {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.nav-link:hover,
+.account-menu summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid #754bc7;
+  outline-offset: 3px;
+}
+
 .account-menu-panel {
   position: absolute;
   right: 0;
@@ -137,7 +190,7 @@ footer {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 0.75rem;
-  box-shadow: 0 0.8rem 2rem rgba(21, 33, 28, 0.12);
+  box-shadow: 0 0.8rem 2rem rgba(31, 19, 51, 0.12);
 }
 
 .account-menu-action {
@@ -219,17 +272,17 @@ h1 {
   padding: 0.85rem 1.1rem;
   font-weight: 750;
   text-decoration: none;
-  border-radius: 0.75rem;
+  border-radius: 0.45rem;
 }
 
 .primary-action {
-  color: white;
-  background: var(--accent);
-  box-shadow: 0 0.8rem 2rem rgba(31, 111, 82, 0.18);
+  color: var(--action-ink);
+  background: var(--action-fill);
+  border: 1px solid transparent;
 }
 
 .primary-action:hover {
-  background: var(--accent-dark);
+  background: var(--action-hover);
 }
 
 .secondary-action {
@@ -517,8 +570,16 @@ button:focus-visible {
 }
 
 .catalog-hero {
-  max-width: 900px;
-  padding: clamp(4rem, 9vw, 7rem) 0 3rem;
+  width: 100%;
+  padding: clamp(3rem, 7vw, 6rem) max(calc((100% - 70rem) / 2), calc((100% - var(--frame)) / 2));
+  color: #fff;
+  background: linear-gradient(115deg, #110d26 15%, #32204f);
+}
+.catalog-hero .eyebrow {
+  color: var(--action-fill);
+}
+.catalog-hero + .catalog-content {
+  padding-top: 2.5rem;
 }
 
 .catalog-hero h1 {
@@ -529,7 +590,7 @@ button:focus-visible {
 .catalog-hero > p:last-child {
   max-width: 700px;
   font-size: 1.15rem;
-  color: var(--muted);
+  color: #f3ecfc;
 }
 
 .catalog-content {
@@ -579,7 +640,7 @@ button:focus-visible {
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid var(--line);
   border-radius: 1.1rem;
-  box-shadow: 0 0.8rem 2.5rem rgba(21, 33, 28, 0.055);
+  box-shadow: 0 0.8rem 2.5rem rgba(31, 19, 51, 0.055);
 }
 
 .protocol-card-meta {
@@ -815,6 +876,30 @@ footer > div {
   font-weight: 750;
 }
 
+.account-management {
+  max-width: 34rem;
+  margin-top: 3rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
+.account-management summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.account-management a {
+  display: inline-block;
+  margin-top: 1rem;
+}
+.assistant-shell {
+  max-width: 48rem;
+  overflow-wrap: anywhere;
+}
+.assistant-shell > section {
+  margin-top: 2rem;
+}
+.assistant-shell .stacked-form {
+  margin-block: 1.5rem;
+}
 .legal-shell {
   max-width: 820px;
   min-height: 65vh;
@@ -847,7 +932,7 @@ footer > div {
   background: white;
   border: 1px solid var(--line);
   border-radius: 1.25rem;
-  box-shadow: 0 1rem 4rem rgba(21, 33, 28, 0.08);
+  box-shadow: 0 1rem 4rem rgba(31, 19, 51, 0.08);
 }
 
 .state-card h1 {
@@ -934,7 +1019,6 @@ button {
     grid-template-columns: 1fr;
   }
 
-  .site-nav,
   .section-heading,
   .tower-builder-heading,
   .tower-item-list > li,
@@ -945,12 +1029,13 @@ button {
   }
 
   .site-nav {
+    flex-wrap: wrap;
     gap: 0.8rem;
   }
 
   .nav-actions {
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
 
   .tower-rename label {
@@ -1157,4 +1242,16 @@ button {
   text-align: left;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
+}
+
+.nav-context {
+  color: var(--muted);
+  font-size: 0.82rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .nav-context {
+    display: none;
+  }
 }

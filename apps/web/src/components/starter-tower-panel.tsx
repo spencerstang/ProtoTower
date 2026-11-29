@@ -1,7 +1,7 @@
 import { LibraryBlockNoteForm } from "./library-block-note-form";
 import type { StarterSurface } from "@/lib/starter-surface";
 import { recordStarterAdherence, recordStarterOutcome } from "@/app/towers/starter-actions";
-import type { PersonalTower } from "@protostack/tower-engine";
+import { protocolStack, type PersonalTower } from "@protostack/tower-engine";
 import Link from "next/link";
 
 const adherenceChoices = [
@@ -10,10 +10,17 @@ const adherenceChoices = [
   ["skipped", "Skip"],
 ] as const;
 
-export function StarterTowerPanel(props: { tower: PersonalTower; surface: StarterSurface }) {
+export function StarterTowerPanel(props: {
+  tower: PersonalTower;
+  surface: StarterSurface;
+  catalog: readonly { id: string; version: number; title: string; slug: string }[];
+}) {
   const { surface } = props;
   const protocols = [surface.primary, surface.secondary].flatMap((protocol) =>
     protocol ? [protocol] : [],
+  );
+  const additionalBlocks = props.tower.items.filter(
+    (item) => !protocols.some((p) => p.id === item.protocolId),
   );
   const unmatched = props.tower.starterMatchKey === "unmatched";
 
@@ -21,7 +28,7 @@ export function StarterTowerPanel(props: { tower: PersonalTower; surface: Starte
     <div className="starter-panel">
       {unmatched ? (
         <section aria-labelledby="starter-unmatched">
-          <h2 id="starter-unmatched">Your tower is saved. Choose your next step.</h2>
+          <h2 id="starter-unmatched">Your goal is saved. Choose your next step.</h2>
           <p>
             ProtoTower does not have a reviewed protocol match for this goal. It has not generated a
             plan or recommended a treatment.
@@ -65,9 +72,26 @@ export function StarterTowerPanel(props: { tower: PersonalTower; surface: Starte
                   </li>
                 );
               })}
+              {additionalBlocks.map((item) => {
+                const published = props.catalog.find(
+                  (p) => p.id === item.protocolId && p.version === item.protocolVersion,
+                );
+                return (
+                  <li key={item.protocolId}>
+                    <h3>
+                      {published ? (
+                        <Link href={`/protocols/${published.slug}`}>{published.title}</Link>
+                      ) : (
+                        "Saved protocol"
+                      )}
+                    </h3>
+                    <p className="form-help">Published version {item.protocolVersion}.</p>
+                  </li>
+                );
+              })}
             </ul>
-            {props.tower.starterMatchKey === "training" ? (
-              <p>A second reviewed protocol was not added.</p>
+            {protocolStack(props.tower).isDraft ? (
+              <Link href="/protocols">Choose a second protocol from the catalog</Link>
             ) : null}
           </section>
 

@@ -23,3 +23,5 @@ If deletion or cascade verification fails, stop, preserve only non-sensitive
 operational evidence, and treat the account as not deleted. Correct schema defects
 with a reviewed forward-only migration; never manually orphan or reassign private
 tower rows.
+
+Account settings → Account management → Request account deletion opens the existing instructions. The public privacy policy also links to them.

@@ -31,6 +31,11 @@ test("a new address creates an account without an invitation", async ({ page, re
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
 
   await page.goto("/account");
+  await page.getByText("Account management", { exact: true }).click();
+  await expect(page.getByRole("link", { name: "Request account deletion" })).toHaveAttribute(
+    "href",
+    "/account-deletion",
+  );
   await expect(page.getByLabel("Pseudonym")).toHaveValue("Radiant Lynx");
   await page.getByRole("button", { name: "Suggest another" }).click();
   await expect(page.getByLabel("Pseudonym")).toHaveValue("Steady Comet");
@@ -218,7 +223,10 @@ test("one question starts a reviewed pair or a tower with a manual next step", a
   await expect(
     page.getByRole("link", { name: "Peter Attia: Centenarian Decathlon framework" }),
   ).toBeVisible();
-  await expect(page.getByText("A second reviewed protocol was not added.")).toBeVisible();
+  await expect(page.getByText("Tower draft", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Choose a second protocol from the catalog" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Rhonda Patrick: Sauna and heat exposure" }),
   ).toHaveCount(0);
@@ -241,7 +249,7 @@ test("one question starts a reviewed pair or a tower with a manual next step", a
     .fill("Save for a kitchen renovation");
   await page.getByRole("button", { name: "Start" }).click();
   await expect(
-    page.getByRole("heading", { name: "Your tower is saved. Choose your next step." }),
+    page.getByRole("heading", { name: "Your goal is saved. Choose your next step." }),
   ).toBeVisible();
   await expect(
     page.getByText("It has not generated a plan or recommended a treatment."),
@@ -262,7 +270,7 @@ test("one question starts a reviewed pair or a tower with a manual next step", a
   await page
     .getByRole("checkbox", { name: "Goal complete (complete or incomplete)", exact: true })
     .check();
-  await page.getByRole("button", { name: "Save tower setup", exact: true }).click();
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page.getByText("Tower saved.", { exact: true })).toBeVisible();
   await expect(page).toHaveURL((url) => url.pathname === unmatchedPath);
   await expect(
@@ -293,7 +301,7 @@ test("setup errors retain every answer and dated measurements survive reload", a
     .fill("Synthetic measurement goal");
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Your tower is saved. Choose your next step.", exact: true }),
+    page.getByRole("heading", { name: "Your goal is saved. Choose your next step.", exact: true }),
   ).toBeVisible();
   const towerPath = new URL(page.url()).pathname;
   await page.getByRole("link", { name: "Set up this tower yourself", exact: true }).click();

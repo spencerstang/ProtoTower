@@ -2,6 +2,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { signOut } from "@/app/account/actions";
 import { getVerifiedPrincipal } from "@/lib/auth";
 import { createServerPersonalTowerRepository } from "@/lib/personal-towers";
+import { protocolStack } from "@protostack/tower-engine";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -56,27 +57,27 @@ export default async function TowersPage(props: {
         ) : result.value.length === 0 ? (
           <div className="state-card tower-empty">
             <h2>Start with one goal.</h2>
-            <p>
-              Answer one question. A reviewed protocol pair is added when one exists, and the tower
-              is still created when none does.
-            </p>
+            <p>Save your goal, stack at least two protocols, and choose an outcome to track.</p>
             <Link className="primary-action" href="/towers/new">
               Create your first tower
             </Link>
           </div>
         ) : (
           <ul className="tower-grid">
-            {result.value.map((tower) => (
-              <li key={tower.id}>
-                <Link href={`/towers/${tower.id}`}>
-                  <span>{tower.title}</span>
-                  <small>
-                    {tower.protocols.length + tower.items.length}{" "}
-                    {tower.protocols.length + tower.items.length === 1 ? "protocol" : "protocols"}
-                  </small>
-                </Link>
-              </li>
-            ))}
+            {result.value.map((tower) => {
+              const stack = protocolStack(tower);
+              return (
+                <li key={tower.id}>
+                  <Link href={`/towers/${tower.id}`}>
+                    <span>{tower.title}</span>
+                    <small>
+                      {stack.isDraft ? "Draft · " : ""}
+                      {stack.count} {stack.count === 1 ? "protocol" : "protocols"}
+                    </small>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

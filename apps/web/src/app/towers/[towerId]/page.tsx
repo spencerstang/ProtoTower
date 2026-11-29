@@ -20,7 +20,7 @@ import {
   type PracticeCheckIn,
   type PracticeQueryResult,
 } from "@protostack/tracking-engine";
-import { maximumItemsPerTower, towerIdSchema } from "@protostack/tower-engine";
+import { maximumItemsPerTower, protocolStack, towerIdSchema } from "@protostack/tower-engine";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -107,6 +107,7 @@ export default async function TowerDetailPage(props: {
 
   const tower = towerResult.value;
   if (!tower) notFound();
+  const stack = protocolStack(tower);
   const practiceEnabled = isFeatureEnabled("protocolTracking");
   const practiceReference = new Date();
   const practiceRange = practiceDateWindow(practiceReference);
@@ -186,8 +187,13 @@ export default async function TowerDetailPage(props: {
         </Link>
         <div className="tower-builder-heading">
           <div>
-            <p className="eyebrow">{starter ? "Starter tower" : "Goal-specific tower"}</p>
+            <p className="eyebrow">
+              {stack.isDraft ? "Tower draft" : starter ? "Starter tower" : "Goal-specific tower"}
+            </p>
             <h1 id="tower-heading">{tower.title}</h1>
+            {stack.isDraft && (
+              <p>Stack at least two protocols for this goal to complete your tower.</p>
+            )}
             <Link href="/account/assistant">Connect my assistant</Link>
             {tower.items.length > 0 && !starter ? (
               <p>
@@ -217,7 +223,7 @@ export default async function TowerDetailPage(props: {
 
         {starter ? (
           starterSurface ? (
-            <StarterTowerPanel tower={tower} surface={starterSurface} />
+            <StarterTowerPanel tower={tower} surface={starterSurface} catalog={protocols} />
           ) : (
             <div className="state-card" role="status">
               <h2>This starter tower is temporarily unavailable</h2>
@@ -228,7 +234,8 @@ export default async function TowerDetailPage(props: {
           <div className="state-card">
             <h2>Finish this tower</h2>
             <p>
-              Add 1–20 protocols and one final outcome. Weekly and private are already selected.
+              Stack 2–20 protocols and add one final outcome. Weekly and private are already
+              selected.
             </p>
             <Link className="primary-action" href={`/towers/${tower.id}/setup`}>
               Finish tower setup

@@ -10,8 +10,7 @@ export const metadata: Metadata = {
     default: "ProtoTower",
     template: "%s · ProtoTower",
   },
-  description:
-    "A versioned catalog of wellness protocol building blocks for creating a durable tower of great habits.",
+  description: "Stack two or more protocols around one goal and track what changes.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

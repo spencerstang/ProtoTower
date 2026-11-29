@@ -65,6 +65,10 @@ export default async function AccountPage(props: {
             ) : null}
           </form>
         )}
+        <details className="account-management">
+          <summary>Account management</summary>
+          <Link href="/account-deletion">Request account deletion</Link>
+        </details>
       </section>
       <SiteFooter />
     </main>
