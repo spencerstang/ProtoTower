@@ -86,7 +86,7 @@ begin
   hash:=sha256(convert_to(jsonb_build_array(tid,operation,input)::text,'UTF8'));
   select * into req from app_private.agent_requests r where r.fingerprint=g.fingerprint and r.request_key=assistant_entries.request_key;
   if found then
-   if hash<>req.digest then raise serialization_failure; end if;
+   if hash<>req.digest then return receipt||jsonb_build_object('conflict',true); end if;
    return receipt||jsonb_build_object('data',req.receipt);
   end if;
  end if;

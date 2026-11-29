@@ -43,7 +43,7 @@ begin
   if request_key is null or length(request_key) not between 1 and 128 then raise check_violation;end if;
   hash:=sha256(convert_to(jsonb_build_array(verb,kind,tid,child,input)::text,'UTF8'));
   select * into req from app_private.agent_requests r where r.fingerprint=g.fingerprint and r.request_key=assistant_resource.request_key;
-  if found then if hash<>req.digest then raise serialization_failure;end if;return receipt||jsonb_build_object('data',req.receipt);end if;
+  if found then if hash<>req.digest then return receipt||jsonb_build_object('conflict',true);end if;return receipt||jsonb_build_object('data',req.receipt);end if;
  end if;
  if tid is not null then select * into strict t from public.personal_towers where id=tid and owner_id=g.owner_id for update;
  elsif kind not in ('me','towers','export') then raise no_data_found;end if;

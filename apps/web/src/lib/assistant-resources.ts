@@ -165,6 +165,7 @@ export async function runResource(
   headers.set("RateLimit-Limit", "60");
   headers.set("RateLimit-Remaining", String(data["remaining"]));
   headers.set("RateLimit-Reset", String(data["reset"]));
+  if (data["conflict"] === true) return fail("idempotency_conflict", 409);
   if (data["limited"]) return fail("rate_limited", 429);
   if (kind === "export" && query["format"] === "csv") {
     headers.set("Content-Type", "text/csv; charset=utf-8");
