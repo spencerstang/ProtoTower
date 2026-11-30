@@ -144,8 +144,9 @@ runtime code.
 - The custom auth email template links to an application-owned intake route with a
   short-lived `token_hash` and one allowlisted email token type.
 - `GET` validates only the shape, places the token hash in a short-lived `HttpOnly`,
-  `Secure` outside local development, `SameSite=Strict` pre-auth cookie, and issues
-  a `303` redirect to a clean `/auth/confirm` URL.
+  `Secure` outside local development, `SameSite=Lax` pre-auth cookie, and issues
+  a `303` redirect to a clean `/auth/confirm` URL. Lax lets the top-level redirect
+  carry the cookie after a user opens the link from webmail.
 - `GET` does not call `verifyOtp` and therefore cannot sign in an email scanner.
 - A deliberate same-origin `POST` calls `verifyOtp`, establishes the authenticated
   session, rotates session state, clears the pre-auth cookie, and redirects to
