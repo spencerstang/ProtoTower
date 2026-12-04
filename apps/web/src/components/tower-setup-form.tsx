@@ -64,13 +64,16 @@ export function TowerSetupForm(props: {
   catalogUnavailable: boolean;
   error: string | null;
   submitLabel: string;
+  initialProtocol?: string | undefined;
   defaultTitle?: string;
   featured?: FeaturedSetup | undefined;
   towerId?: string;
   revision?: number;
 }) {
   const [errors, setErrors] = useState<readonly SetupFieldError[]>([]);
-  const [selectedStarters, setSelectedStarters] = useState<readonly string[]>([]);
+  const [selectedStarters, setSelectedStarters] = useState<readonly string[]>(
+    props.initialProtocol ? [props.initialProtocol] : [],
+  );
   const [activeCustomProtocols, setActiveCustomProtocols] = useState<readonly number[]>(
     props.featured?.protocols.map((_, index) => index + 1) ?? [],
   );
@@ -240,6 +243,7 @@ export function TowerSetupForm(props: {
                   <input
                     type="checkbox"
                     name="starter"
+                    defaultChecked={props.initialProtocol === choice}
                     value={choice}
                     disabled={!selected && atProtocolLimit}
                   />

@@ -1,3 +1,4 @@
+import { getComparisons } from "@/lib/comparisons";
 import Link from "next/link";
 import { categoryLabels, categorySchema, type TowerCategory } from "@protostack/tower-engine";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
@@ -18,7 +19,10 @@ export default async function ExplorePage({
   const group = categorySchema.safeParse(args.group).data ?? null;
   const page =
     typeof args.page === "string" && /^\d{1,5}$/u.test(args.page) ? Number(args.page) : 0;
-  const data = await browsePublicTowers(group, page);
+  const [data, comparisons] = await Promise.all([
+    browsePublicTowers(group, page),
+    getComparisons(),
+  ]);
   return (
     <main id="main-content">
       <SiteHeader />
@@ -36,6 +40,25 @@ export default async function ExplorePage({
             </Link>
           ))}
         </nav>
+        {page === 0 && comparisons && (
+          <section>
+            <h2>Compare two towers</h2>
+            <p>Selected by Penny Proto, ProtoTower’s research bot.</p>
+            <ul className="tower-grid">
+              {comparisons
+                .filter((g) => !group || g.category === group)
+                .map((g) => (
+                  <li key={g.slug}>
+                    <Link href={"/goals/" + g.slug}>
+                      <small>{categoryLabels[g.category]}</small>
+                      <span>{g.title}</span>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        )}
+        <h2>Member towers</h2>
         {!data ? (
           <p role="status">Public towers are temporarily unavailable.</p>
         ) : data.towers.length ? (

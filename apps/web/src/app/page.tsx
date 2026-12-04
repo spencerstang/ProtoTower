@@ -101,6 +101,9 @@ export default function LandingPage() {
       </section>
 
       <section className={styles["browseGroups"]} aria-labelledby="groups-heading">
+        <Link className={styles["browse"]} href="/goals">
+          Compare two towers for one goal →
+        </Link>
         <h2 id="groups-heading">Explore public towers</h2>
         <nav className="tower-groups" aria-label="Browse towers by group">
           {categorySchema.options.map((key) => (

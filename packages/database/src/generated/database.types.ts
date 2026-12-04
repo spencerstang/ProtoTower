@@ -604,6 +604,11 @@ export type Database = {
         Returns: Json
       }
       assistant_resource: {Args:{credential:string;kind:string;verb:string;tid:string|null;child:string|null;input:Json;request_key?:string};Returns:Json}
+      comparison_protocol_feedback: {Args:{block_slug:string;stars_in?:number};Returns:Json}
+      comparison_catalog: {Args:Record<PropertyKey,never>;Returns:Json}
+      my_comparison: {Args:{tid:string};Returns:Json}
+      try_comparison: {Args:{goal_slug:string;arm_slug:string};Returns:string}
+      report_comparison: {Args:{tid:string;rating:string;changed:boolean};Returns:Json}
       received_tower_plans: {Args:Record<PropertyKey,never>;Returns:Json}
       manage_plan_invitation: { Args:{ tid:string; op:string; email?:string; invitation?:string; confirmed?:boolean }; Returns:Json }
       my_reminder_subscriptions:{Args:Record<PropertyKey,never>;Returns:Json}
