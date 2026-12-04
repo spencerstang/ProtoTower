@@ -287,3 +287,4 @@ export type { AdherenceStatus, StarterMatch, StarterMatchKey } from "./starter";
 export const towerEngineStatus = "authenticated-goal-towers" as const;
 
 export * from "./publication";
+export { comparisonGoals, comparisonAttempt, protocolFeedback } from "./comparisons";

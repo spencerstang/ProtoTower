@@ -15,9 +15,22 @@ export default async function DetailedTowerPage(props: {
 }) {
   const searchParams = await props.searchParams;
   const featured = featuredTowers.find((tower) => tower.slug === searchParams["featured"]);
+  const single =
+    typeof searchParams["protocol"] === "string" &&
+    /^[a-z0-9-]{3,80}$/.test(searchParams["protocol"])
+      ? searchParams["protocol"]
+      : null;
   const principal = await getVerifiedPrincipal();
   if (principal.status === "available" && principal.principal.kind === "anonymous") {
-    redirect(signInPath(featured ? featuredSetupPath(featured.slug) : "/towers/new/detailed"));
+    redirect(
+      signInPath(
+        featured
+          ? featuredSetupPath(featured.slug)
+          : single
+            ? "/towers/new/detailed?protocol=" + single
+            : "/towers/new/detailed",
+      ),
+    );
   }
   const error = typeof searchParams["error"] === "string" ? searchParams["error"] : null;
   const outcomesEnabled = isFeatureEnabled("outcomes");
@@ -36,6 +49,8 @@ export default async function DetailedTowerPage(props: {
         }))
       : [];
 
+  const selected =
+    catalog.status === "available" ? catalog.value.find((p) => p.slug === single) : undefined;
   return (
     <main id="main-content">
       <SiteHeader status="Private towers" />
@@ -59,6 +74,7 @@ export default async function DetailedTowerPage(props: {
         ) : (
           <TowerSetupForm
             key={featured?.slug ?? "blank"}
+            initialProtocol={selected ? selected.id + "@" + selected.version : undefined}
             featured={featured}
             action={createConfiguredTower}
             starters={starters}

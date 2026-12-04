@@ -1,3 +1,4 @@
+import { ComparisonReport } from "@/components/comparison-report";
 import { TowerPublicationPanel } from "@/components/tower-publication-panel";
 import { LibraryBlockNoteForm } from "@/components/library-block-note-form";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -35,6 +36,7 @@ import {
 } from "../actions";
 
 const errorMessages = {
+  comparison: "Could not save your result. Check the follow-up date and try again.",
   invitation: "Could not update the invitation. Check the email and confirmation, then try again.",
   publication: "Choose a group and review the tower before publishing.",
   invalid: "That change was invalid. Refresh the page and try again.",
@@ -57,6 +59,7 @@ const errorMessages = {
 } as const;
 
 const statusMessages = {
+  comparison: "Comparison result saved.",
   published: "Your tower is public.",
   unpublished: "Your tower is private.",
   invitation: "Private invitation updated.",
@@ -224,6 +227,7 @@ export default async function TowerDetailPage(props: {
           </p>
         ) : null}
 
+        <ComparisonReport id={tower.id} />
         <TowerPublicationPanel tower={tower} />
         {starter ? (
           starterSurface ? (

@@ -6193,6 +6193,777 @@
           }
         }
       }
+    },
+    "/api/v1/comparisons": {
+      "get": {
+        "operationId": "listComparisons",
+        "x-resource": "comparisons",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "slug": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string"
+                      },
+                      "question": {
+                        "type": "string"
+                      },
+                      "measure": {
+                        "type": "string"
+                      },
+                      "deadline": {
+                        "type": "string"
+                      },
+                      "days": {
+                        "type": "integer"
+                      },
+                      "shared": {
+                        "type": "object",
+                        "properties": {
+                          "slug": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "steps": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["slug", "title", "steps"],
+                        "additionalProperties": false
+                      },
+                      "arms": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "steps": {
+                              "type": "string"
+                            },
+                            "result": {
+                              "type": "string"
+                            },
+                            "prior": {
+                              "type": ["number", "null"]
+                            },
+                            "counts": {
+                              "type": "object",
+                              "properties": {
+                                "started": {
+                                  "type": "integer"
+                                },
+                                "reported": {
+                                  "type": "integer"
+                                },
+                                "adapted": {
+                                  "type": "integer"
+                                },
+                                "met": {
+                                  "type": "integer"
+                                },
+                                "partial": {
+                                  "type": "integer"
+                                },
+                                "missed": {
+                                  "type": "integer"
+                                },
+                                "stopped": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "started",
+                                "reported",
+                                "adapted",
+                                "met",
+                                "partial",
+                                "missed",
+                                "stopped"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["slug", "title", "steps", "result", "prior", "counts"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "source": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "authors": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "locator": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["title", "authors", "url", "locator"],
+                        "additionalProperties": false
+                      },
+                      "context": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "slug",
+                      "title",
+                      "category",
+                      "question",
+                      "measure",
+                      "deadline",
+                      "days",
+                      "shared",
+                      "arms",
+                      "source",
+                      "context"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "example": [
+                  {
+                    "slug": "lose-five-percent",
+                    "title": "Lose 5% of your starting weight in 12 weeks",
+                    "category": "health",
+                    "question": "With the same weekly coaching, does it help to have lunch and dinner portioned for you?",
+                    "measure": "Weigh yourself at the start and at week 12. The goal is a final weight at or below 95% of your starting weight. For example, 200 lb becomes 190 lb or less.",
+                    "deadline": "At week 12",
+                    "days": 84,
+                    "shared": {
+                      "slug": "weekly-meal-and-activity-coaching",
+                      "title": "Weekly meal and activity coaching",
+                      "steps": "Work with a weight-management counselor on a meal and activity plan that fits you. Track food, activity and weight. Check in each week for 12 weeks to review progress."
+                    },
+                    "arms": [
+                      {
+                        "slug": "preportioned-main-dishes",
+                        "title": "Use single-serving main dishes",
+                        "steps": "For lunch and dinner each day, use a single-serving prepared main dish. Add fruit, vegetables and other sides from your meal plan. Choose your own breakfast and snacks.",
+                        "result": "74% met the goal across the two prepared-meal groups combined. One group had regular choices and the other had higher-protein choices.",
+                        "prior": 0.74,
+                        "counts": {
+                          "started": 0,
+                          "reported": 0,
+                          "adapted": 0,
+                          "met": 0,
+                          "partial": 0,
+                          "missed": 0,
+                          "stopped": 0
+                        }
+                      },
+                      {
+                        "slug": "self-portioned-meals",
+                        "title": "Choose and portion your own meals",
+                        "steps": "Choose all the food for lunch and dinner yourself. Use the serving sizes and food groups in your plan when shopping, cooking or ordering.",
+                        "result": "53% met the goal while choosing and portioning their own meals.",
+                        "prior": 0.53,
+                        "counts": {
+                          "started": 0,
+                          "reported": 0,
+                          "adapted": 0,
+                          "met": 0,
+                          "partial": 0,
+                          "missed": 0,
+                          "stopped": 0
+                        }
+                      }
+                    ],
+                    "source": {
+                      "title": "Randomized clinical trial of portion-controlled prepackaged foods to promote weight loss",
+                      "authors": "Cheryl L. Rock and colleagues, 2016",
+                      "url": "https://doi.org/10.1002/oby.21481",
+                      "locator": "Methods and Results, three-month weight change"
+                    },
+                    "context": "The trial enrolled 183 adults with overweight or obesity. Researchers weighed 180 at week 12. Nestlé funded the trial and provided prepared meals for free. The other group received money toward food."
+                  }
+                ]
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "List Penny’s sourced pairs and aggregate member outcomes."
+      }
+    },
+    "/api/v1/comparisons/start": {
+      "post": {
+        "operationId": "tryComparison",
+        "x-resource": "comparison_start",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "towerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["towerId"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "towerId": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "goal": {
+                    "type": "string"
+                  },
+                  "arm": {
+                    "type": "string"
+                  }
+                },
+                "required": ["goal", "arm"],
+                "additionalProperties": false
+              },
+              "example": {
+                "goal": "skip-an-impulse-buy",
+                "arm": "carry-four-quarters"
+              }
+            }
+          }
+        },
+        "description": "Create a private linked tower and contribute one anonymous start. Repeats return the existing copy."
+      }
+    },
+    "/api/v1/towers/{towerId}/comparison": {
+      "get": {
+        "operationId": "getComparisonAttempt",
+        "x-resource": "comparison_result",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "goal": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "arm": {
+                      "type": "string"
+                    },
+                    "due": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "measure": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": ["string", "null"]
+                    },
+                    "declaredChange": {
+                      "type": "boolean"
+                    },
+                    "adapted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "goal",
+                    "title",
+                    "arm",
+                    "due",
+                    "measure",
+                    "outcome",
+                    "declaredChange",
+                    "adapted"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "goal": "skip-an-impulse-buy",
+                  "title": "Keep your cash at the candy counter",
+                  "arm": "carry-four-quarters",
+                  "due": "2026-12-04",
+                  "measure": "Did you keep the whole dollar at this candy or gum offer?",
+                  "outcome": "met",
+                  "declaredChange": false,
+                  "adapted": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Read your linked comparison and follow-up date."
+      },
+      "patch": {
+        "operationId": "reportComparison",
+        "x-resource": "comparison_result",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "goal": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "arm": {
+                      "type": "string"
+                    },
+                    "due": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "measure": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": ["string", "null"]
+                    },
+                    "declaredChange": {
+                      "type": "boolean"
+                    },
+                    "adapted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "goal",
+                    "title",
+                    "arm",
+                    "due",
+                    "measure",
+                    "outcome",
+                    "declaredChange",
+                    "adapted"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "goal": "skip-an-impulse-buy",
+                  "title": "Keep your cash at the candy counter",
+                  "arm": "carry-four-quarters",
+                  "due": "2026-12-04",
+                  "measure": "Did you keep the whole dollar at this candy or gum offer?",
+                  "outcome": "met",
+                  "declaredChange": false,
+                  "adapted": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "enum": ["met", "partial", "missed", "stopped"],
+                    "type": "string"
+                  },
+                  "changed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["outcome", "changed"],
+                "additionalProperties": false
+              },
+              "example": {
+                "outcome": "met",
+                "changed": false
+              }
+            }
+          }
+        },
+        "description": "Contribute or update one outcome. Adaptations are counted separately."
+      }
+    },
+    "/api/v1/comparisons/protocols/{slug}/rating": {
+      "get": {
+        "operationId": "getProtocolFeedback",
+        "x-resource": "protocol_feedback",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "goal": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "eligible": {
+                      "type": "boolean"
+                    },
+                    "members": {
+                      "type": "integer"
+                    },
+                    "average": {
+                      "type": ["number", "null"]
+                    },
+                    "mine": {
+                      "type": ["number", "null"]
+                    }
+                  },
+                  "required": ["goal", "title", "eligible", "members", "average", "mine"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "goal": "skip-an-impulse-buy",
+                  "title": "Keep your cash at the candy counter",
+                  "eligible": true,
+                  "members": 1,
+                  "average": 4,
+                  "mine": 4
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Read independent usefulness ratings for a comparison protocol."
+      },
+      "patch": {
+        "operationId": "rateComparisonProtocol",
+        "x-resource": "protocol_feedback",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "goal": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "eligible": {
+                      "type": "boolean"
+                    },
+                    "members": {
+                      "type": "integer"
+                    },
+                    "average": {
+                      "type": ["number", "null"]
+                    },
+                    "mine": {
+                      "type": ["number", "null"]
+                    }
+                  },
+                  "required": ["goal", "title", "eligible", "members", "average", "mine"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "goal": "skip-an-impulse-buy",
+                  "title": "Keep your cash at the candy counter",
+                  "eligible": true,
+                  "members": 1,
+                  "average": 4,
+                  "mine": 4
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stars": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "required": ["stars"],
+                "additionalProperties": false
+              },
+              "example": {
+                "stars": 4
+              }
+            }
+          }
+        },
+        "description": "Rate a protocol you have added and tried, from 1 to 5."
+      }
     }
   }
 }

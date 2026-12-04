@@ -38,7 +38,7 @@ export function ProtocolCatalogView(
   return (
     <ul className="protocol-grid" aria-label="Published protocols">
       {props.result.value.map((protocol) => (
-        <li key={protocol.id}>
+        <li key={protocol.id} id={"block-" + protocol.slug}>
           <article className="protocol-card">
             <div className="protocol-card-meta">
               <span>Version {protocol.version}</span>
