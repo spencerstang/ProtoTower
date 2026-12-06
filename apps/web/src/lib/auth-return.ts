@@ -10,6 +10,7 @@ export const authReturnCookieName = "protostack-auth-return";
 export function parseAuthReturnPath(input: unknown): string | null {
   return typeof input === "string" &&
     (protectedPath.test(input) ||
+      /^\/explore\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(input) ||
       /^\/towers\/new\/detailed\?protocol=[a-z0-9-]{3,80}$/.test(input) ||
       /^\/goals\/[a-z0-9-]{3,80}$/.test(input) ||
       /^\/protocols\/[a-z0-9-]{3,80}$/.test(input) ||

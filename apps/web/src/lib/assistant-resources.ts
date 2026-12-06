@@ -144,6 +144,7 @@ export async function runResource(
   if (error) {
     const map: Record<string, readonly [string, number]> = {
       "42501": ["invalid_connection", 401],
+      PT409: ["variant_required", 409],
       PT403: ["insufficient_scope", 403],
       P0002: ["not_found", 404],
       "40001": ["idempotency_conflict", 409],

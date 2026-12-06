@@ -6964,6 +6964,434 @@
         },
         "description": "Rate a protocol you have added and tried, from 1 to 5."
       }
+    },
+    "/api/v1/towers/{towerId}/variants": {
+      "post": {
+        "operationId": "createTowerVariant",
+        "x-resource": "variant",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "towerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "parent": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["towerId", "parent"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "towerId": "00000000-0000-4000-8000-000000000002",
+                  "parent": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": ["name"],
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Evening walks"
+              }
+            }
+          }
+        },
+        "description": "Create a private linked variant with a fresh outcome history."
+      }
+    },
+    "/api/v1/towers/{towerId}/edit-policy": {
+      "get": {
+        "operationId": "getTowerEditPolicy",
+        "x-resource": "edit_policy",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "locked": {
+                      "type": "boolean"
+                    },
+                    "parent": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["locked", "parent"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "locked": false,
+                  "parent": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Read the first-adoption lock and parent variant ID."
+      }
+    },
+    "/api/v1/adoptions": {
+      "post": {
+        "operationId": "adoptTower",
+        "x-resource": "adoption",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "towerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["towerId"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "towerId": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "referenceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "privateInvitation": {
+                    "type": "boolean"
+                  },
+                  "plan": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "protocols": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "howTo": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["title", "howTo"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "measures": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": ["title", "protocols", "measures"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["referenceId", "privateInvitation", "plan"],
+                "additionalProperties": false
+              },
+              "example": {
+                "referenceId": "00000000-0000-4000-8000-000000000001",
+                "privateInvitation": false,
+                "plan": {
+                  "title": "Remember names",
+                  "protocols": [
+                    {
+                      "title": "Repeat the name",
+                      "howTo": "Say their name once."
+                    },
+                    {
+                      "title": "Recall the name",
+                      "howTo": "Recall it later."
+                    }
+                  ],
+                  "measures": ["Names recalled"]
+                }
+              }
+            }
+          }
+        },
+        "description": "Adopt the reviewed public or invited plan into a private tower. Pass the plan shown to the user."
+      }
+    },
+    "/api/v1/towers/{towerId}/corrections": {
+      "post": {
+        "operationId": "requestTowerCorrection",
+        "x-resource": "correction",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["requestId"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "requestId": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "enum": ["title", "goal_text", "protocol_title", "how_to", "label"]
+                  },
+                  "rowId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "original": {
+                    "type": "string"
+                  },
+                  "replacement": {
+                    "type": "string"
+                  }
+                },
+                "required": ["field", "rowId", "original", "replacement"],
+                "additionalProperties": false
+              },
+              "example": {
+                "field": "title",
+                "rowId": "00000000-0000-4000-8000-000000000001",
+                "original": "Rememeber names",
+                "replacement": "Remember names"
+              }
+            }
+          }
+        },
+        "description": "Submit a specific wording change for administrator review."
+      }
     }
   }
 }

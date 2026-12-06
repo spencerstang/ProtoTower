@@ -1,5 +1,11 @@
 "use server";
-import { categorySchema, towerIdSchema, towerRevisionSchema } from "@protostack/tower-engine";
+import { signInPath } from "@/lib/auth-return";
+import {
+  publicPreviewSchema,
+  categorySchema,
+  towerIdSchema,
+  towerRevisionSchema,
+} from "@protostack/tower-engine";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedPrincipal } from "@/lib/auth";
@@ -63,5 +69,75 @@ export async function changeInvitation(form: FormData) {
       id +
       (result && !result.error ? "?status=invitation" : "?error=invitation") +
       "#private-sharing",
+  );
+}
+
+export async function createVariant(form: FormData) {
+  const id = towerIdSchema.parse(form.get("towerId"));
+  const revision = towerRevisionSchema.parse(Number(form.get("revision")));
+  const db = await createSupabaseServerClient();
+  const r = await db?.rpc("create_tower_variant", {
+    tid: id,
+    expected_revision: revision,
+    variant_name: String(form.get("name") ?? "").trim(),
+  });
+  if (!r?.data || r.error)
+    redirect(
+      "/towers/" +
+        id +
+        "?error=" +
+        (r?.error?.code === "40001"
+          ? "stale"
+          : r?.error?.message === "Tower limit reached"
+            ? "variant-limit"
+            : "variant") +
+        "#create-variant",
+    );
+  redirect("/towers/" + r.data + "?status=variant");
+}
+
+export async function adoptTower(form: FormData) {
+  const ref = towerIdSchema.parse(form.get("reference"));
+  const invited = form.get("invited") === "true";
+  const back = invited ? "/account/invitations" : "/explore/" + ref;
+  const principal = await getVerifiedPrincipal();
+  if (principal.status !== "available" || principal.principal.kind !== "authenticated")
+    redirect(signInPath(back));
+  const plan = publicPreviewSchema.parse(JSON.parse(String(form.get("plan"))));
+  const db = await createSupabaseServerClient();
+  const result = await db?.rpc("adopt_tower", {
+    reference_id: ref,
+    private_invitation: invited,
+    reviewed_plan: plan,
+  });
+  if (!result?.data || result.error) redirect(back + "?error=adoption");
+  redirect("/towers/" + result.data);
+}
+export async function updateAdoptedTower(form: FormData) {
+  const id = towerIdSchema.parse(form.get("towerId"));
+  const db = await createSupabaseServerClient();
+  const measure = form.get("operation") === "measure";
+  const [field, row, original] = JSON.parse(String(form.get("correction") ?? "[]")) as string[];
+  const result = measure
+    ? await db?.rpc("append_optional_measure", {
+        tid: id,
+        expected_revision: towerRevisionSchema.parse(Number(form.get("revision"))),
+        measure_label: String(form.get("label")),
+        measure_shape: String(form.get("shape")),
+      })
+    : await db?.rpc("request_tower_correction", {
+        tid: id,
+        field_name: field ?? "",
+        row_id: towerIdSchema.parse(row),
+        old_text: original ?? "",
+        new_text: String(form.get("replacement")),
+      });
+  redirect(
+    "/towers/" +
+      id +
+      (result && !result.error
+        ? "?status=" + (measure ? "measure-added" : "correction-requested")
+        : "?error=invalid") +
+      "#sharing",
   );
 }
