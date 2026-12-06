@@ -58,26 +58,28 @@ values
 
 
 set local role anon;
-select is(jsonb_array_length(public.comparison_catalog()),6,'six real comparisons');
-select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),12,'twelve paired towers');
+select is(jsonb_array_length(public.comparison_catalog()),5,'five active comparisons');
+select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),10,'ten paired towers');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000001',true);
-create temporary table attempts as select public.try_comparison('skip-an-impulse-buy','carry-four-quarters') as tid;
-select is(public.try_comparison('skip-an-impulse-buy','carry-four-quarters'),tid,'retry retains one tower') from attempts;
+create temporary table attempts as select public.try_comparison('reach-out-to-an-old-friend','message-current-friends') as tid;
+select is(public.try_comparison('reach-out-to-an-old-friend','message-current-friends'),tid,'retry retains one tower') from attempts;
 select is((select count(*) from public.tower_protocols where tower_id=tid and source_protocol_id is not null),2::bigint,'copy uses two library references') from attempts;
 select is(public.report_comparison(tid,'met',false)->>'outcome','met','owner shares result') from attempts;
 select is(public.report_comparison(tid,'missed',true)->>'adapted','true','owner updates existing result') from attempts;
-select is(a->'counts'->>'adapted','1','adaptation counted once') from jsonb_array_elements(public.comparison_catalog()) g,jsonb_array_elements(g->'arms') a where a->>'slug'='carry-four-quarters';
-select is(public.comparison_protocol_feedback('carry-four-quarters',4)->>'members','1','protocol feedback is separate');
+select is(a->'counts'->>'adapted','1','adaptation counted once') from jsonb_array_elements(public.comparison_catalog()) g,jsonb_array_elements(g->'arms') a where a->>'slug'='message-current-friends';
+select is(public.comparison_protocol_feedback('message-current-friends',4)->>'members','1','protocol feedback is separate');
 create temporary table ck as select public.set_new_assistant_permissions(array['read','write'],30)->>'token' as key;
 grant select on ck,attempts to anon;
 set local role anon;
-select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),6,'assistant can discover pairs') from ck;
-select is(public.assistant_resource(key,'comparison_start','post',null,null,'{"goal":"skip-an-impulse-buy","arm":"carry-four-quarters"}','compare1')->'data'->>'towerId',tid::text,'assistant can try tower') from ck,attempts;
+select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),5,'assistant can discover pairs') from ck;
+select is(public.assistant_resource(key,'comparison_start','post',null,null,'{"goal":"reach-out-to-an-old-friend","arm":"message-current-friends"}','compare1')->'data'->>'towerId',tid::text,'assistant can try tower') from ck,attempts;
 select is(public.assistant_resource(key,'comparison_result','patch',tid,null,'{"outcome":"met","changed":false}')->'data'->>'outcome','met','assistant can report outcome') from ck,attempts;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000002',true);
 select is(public.my_comparison(tid),null::jsonb,'another member cannot see attempt') from attempts;
 select throws_ok($q$select public.report_comparison(tid,'met',false) from attempts$q$,'P0002',null,'another member cannot rate this copy');
+select throws_ok($q$select public.try_comparison('skip-an-impulse-buy','carry-four-quarters')$q$,'P0002',null,'retired comparison rejects new starts');
+select ok(not exists(select from public.published_protocol_catalog where slug in ('set-aside-a-snack-dollar','carry-a-dollar-bill','carry-four-quarters')),'retired blocks are not offered');
 select * from finish();
 rollback;
