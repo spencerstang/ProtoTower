@@ -153,3 +153,5 @@ export {
 export type { TowerCheckInMetric, TowerCheckInResponse } from "./tower-checkin";
 
 export const trackingEngineStatus = "private-practice-checkins" as const;
+
+export { openHomeCheckIns } from "./home-check-in";

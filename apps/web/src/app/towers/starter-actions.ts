@@ -1,5 +1,6 @@
 "use server";
 
+import { writeGoalDraft } from "@/lib/goal-draft";
 import { getVerifiedPrincipal } from "@/lib/auth";
 import { createServerPersonalTowerRepository } from "@/lib/personal-towers";
 import {
@@ -31,7 +32,10 @@ export async function createStarterTower(formData: FormData): Promise<void> {
   const result = await (
     await createServerPersonalTowerRepository()
   ).createStarter({ ...matched, category: group.data });
-  if (result.status === "available") redirect(`/towers/${result.value.id}`);
+  if (result.status === "available") {
+    await writeGoalDraft("");
+    redirect(`/towers/${result.value.id}`);
+  }
   if (result.status === "rejected" && result.reason === "limit_reached") {
     redirect("/towers/new?error=limit");
   }

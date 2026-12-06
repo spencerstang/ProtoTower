@@ -84,7 +84,8 @@ export function TowerSetupForm(props: {
     Object.keys(props.featured?.measures ?? {}),
   );
   const [measureSlots, setMeasureSlots] = useState<readonly number[]>([]);
-  const [cadence, setCadence] = useState<TowerCadence>("weekly");
+  const initialCadence = props.featured?.cadence ?? "weekly";
+  const [cadence, setCadence] = useState<TowerCadence>(initialCadence);
   const protocolCount = selectedStarters.length + activeCustomProtocols.length;
   const atProtocolLimit = protocolCount >= firstTowerProtocolLimit;
   const atMeasureLimit = selectedPresets.length + measureSlots.length >= maximumMetricsPerTower;
@@ -387,7 +388,7 @@ export function TowerSetupForm(props: {
                 type="radio"
                 name="cadence"
                 value={cadence}
-                defaultChecked={cadence === "weekly"}
+                defaultChecked={cadence === initialCadence}
                 required
                 onChange={() => setCadence(cadence)}
               />

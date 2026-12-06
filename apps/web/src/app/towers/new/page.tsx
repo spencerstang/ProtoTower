@@ -4,6 +4,7 @@ import { createStarterTower } from "@/app/towers/starter-actions";
 import { signInPath } from "@/lib/auth-return";
 import { getVerifiedPrincipal } from "@/lib/auth";
 import Link from "next/link";
+import { readGoalDraft } from "@/lib/goal-draft";
 import { redirect } from "next/navigation";
 
 const startErrors = {
@@ -20,6 +21,7 @@ export default async function NewTowerPage(props: {
     redirect(signInPath("/towers/new"));
   }
   const searchParams = await props.searchParams;
+  const draft = await readGoalDraft();
   const errorCode = typeof searchParams["error"] === "string" ? searchParams["error"] : null;
   const error =
     errorCode && errorCode in startErrors
@@ -33,13 +35,10 @@ export default async function NewTowerPage(props: {
         <Link className="back-link" href="/towers">
           ← All towers
         </Link>
-        <p className="eyebrow">One question</p>
-        <h1 id="new-tower-heading">What would you like to accomplish?</h1>
-        <p>
-          A tower stacks two or more protocols around one goal. You can save a draft while you
-          choose. Starter matches cover sleep, training, and training with heat exposure. Other
-          goals need you to add a plan yourself; ProtoTower does not generate a treatment plan.
-        </p>
+        <h1 id="new-tower-heading">
+          {draft ? "Save your goal" : "What would you like to improve?"}
+        </h1>
+        <p>Save your goal privately. Next, choose what you’ll try and how you’ll track progress.</p>
         {principal.status === "unavailable" ? (
           <div className="state-card" role="status">
             <h2>Tower creation is temporarily unavailable</h2>
@@ -48,10 +47,17 @@ export default async function NewTowerPage(props: {
         ) : (
           <form action={createStarterTower} className="stacked-form">
             <label htmlFor="intent">What would you like to accomplish?</label>
-            <input id="intent" name="intent" maxLength={160} required autoFocus />
+            <input
+              id="intent"
+              name="intent"
+              maxLength={160}
+              defaultValue={draft}
+              required
+              autoFocus
+            />
             <p className="form-help">
-              Examples: Sleep better, Work out 3x/week. If there is no match, you can set up the
-              saved tower yourself.
+              For goals like better sleep or more consistent workouts, you can start with a
+              suggested plan.
             </p>
             <TowerGroupSelect />
             {error ? (
@@ -60,7 +66,7 @@ export default async function NewTowerPage(props: {
               </p>
             ) : null}
             <button className="primary-action" type="submit">
-              Start
+              {draft ? "Save my goal" : "Start"}
             </button>
           </form>
         )}

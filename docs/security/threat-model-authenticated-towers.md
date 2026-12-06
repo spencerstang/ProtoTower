@@ -74,3 +74,7 @@ Auth and email delivery remain external dependencies. Time-bounded operator-assi
 account deletion is accepted for the small invite-only production beta but blocks
 broader or self-service access.
 The selected SSR package is beta and may require a reviewed upgrade or revised ADR.
+
+### Custom goal drafts
+
+The homepage accepts a single validated line in a same-origin server action. A host-only HTTP-only cookie scoped to `/towers/new` retains that text for up to one hour. Hosted environments use Secure and SameSite=Lax. The form revalidates cookie contents before displaying them and clears the draft after a successful save. Authentication and an explicit form submission are required to create a private tower. Draft text stays out of redirect URLs and email.

@@ -1,7 +1,9 @@
-# ProtoTower homepage
+# Goal-first homepage
 
-“Try a tower” features name recall, a six-month weight goal, and a dog trick. Each card includes two protocols, a measurement, and a source explaining its study result or evidence rating. The figures describe external studies. No ProtoTower participant results are published here.
+Visitors can choose a goal or enter their own before signing in. The name-recall plan shows two actions, a next-day measurement and the research source. Its editable private setup defaults to daily check-ins. The goal directory includes the featured plans and the existing public comparisons.
 
-“Use this tower” carries the selected template through sign-in and opens editable private setup. A tower is created only when its owner saves the form. The generic start and catalog links remain available.
+A custom goal travels through sign-in in a scoped, one-hour browser cookie. Members can review and edit it before saving. The goal text stays out of links and email. Use the same browser to resume a draft.
 
-Deploy through the existing web workflow with database deployment disabled. On staging, follow a featured link through sign-in and check the goal, both protocols, and selected measurements. Roll back by restoring the previous web release.
+Members with an open, unrecorded outcome see a direct link to that check-in. The homepage uses the same UTC periods as the tower. When several check-ins are open, the earliest period appears first. The goal picker stays available below it.
+
+Deploy the web application using the existing staging and production workflows with database deployment disabled. Verify the public goal preview, private draft handoff and returning-member check-in. Restore the previous Worker version for an application rollback.

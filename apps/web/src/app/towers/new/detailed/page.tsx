@@ -60,11 +60,12 @@ export default async function DetailedTowerPage(props: {
         </Link>
         {!featured && <p className="eyebrow">Optional</p>}
         <h1 id="detailed-tower-heading">
-          {featured ? "Make this tower yours." : "Choose the pieces yourself."}
+          {featured ? "Here’s your tower." : "Choose the pieces yourself."}
         </h1>
         <p>
-          Choose a goal, stack 2–20 protocols, and pick an outcome to measure. You can save one
-          protocol as a draft and add the next later.
+          {featured
+            ? "Your actions and check-in are filled in. Review them, make any changes, and save your plan."
+            : "Choose a goal, stack 2–20 protocols, and pick an outcome to measure. You can save one protocol as a draft and add the next later."}
         </p>
         {principal.status === "unavailable" || !outcomesEnabled ? (
           <div className="state-card" role="status">

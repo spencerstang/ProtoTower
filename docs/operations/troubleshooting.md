@@ -27,3 +27,5 @@
   verify `DEPLOYMENT_HEALTH_URL`, confirm the custom-domain route and TLS status, and
   remove the route if the accepted build cannot be proven. Never point production at
   staging as a shortcut.
+
+If a custom goal is blank after sign-in, check whether the email link opened in the browser that started the draft and within one hour. A featured goal uses a public template identifier and can resume in another browser. For a missing homepage check-in, check that its current UTC period is open and its outcome has not already been recorded.
