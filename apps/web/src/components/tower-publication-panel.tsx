@@ -1,3 +1,4 @@
+import type { Json } from "@protostack/database";
 import Link from "next/link";
 import { publicPreviewSchema, type PersonalTower } from "@protostack/tower-engine";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -9,7 +10,13 @@ import {
 } from "@/app/towers/publication-actions";
 import { TowerGroupSelect } from "./tower-group-select";
 import { PublicTowerPlan } from "./public-tower-plan";
-export async function TowerPublicationPanel({ tower }: { tower: PersonalTower }) {
+export async function TowerPublicationPanel({
+  tower,
+  rule,
+}: {
+  tower: PersonalTower;
+  rule: { [key: string]: Json | undefined } | null;
+}) {
   const db = await createSupabaseServerClient();
   if (!db)
     return (
@@ -17,11 +24,10 @@ export async function TowerPublicationPanel({ tower }: { tower: PersonalTower })
         Sharing is temporarily unavailable.
       </p>
     );
-  const [draft, edition, invitations, policy] = await Promise.all([
+  const [draft, edition, invitations] = await Promise.all([
     db.rpc("tower_public_preview", { tid: tower.id }),
     db.from("public_tower_editions").select("id").eq("id", tower.id).maybeSingle(),
     db.rpc("manage_plan_invitation", { tid: tower.id, op: "list" }),
-    db.rpc("tower_edit_policy", { tid: tower.id }),
   ]);
   const plan = publicPreviewSchema.safeParse(draft.data);
   if (edition.error || draft.error || !plan.success)
@@ -30,10 +36,6 @@ export async function TowerPublicationPanel({ tower }: { tower: PersonalTower })
         Sharing is temporarily unavailable.
       </p>
     );
-  const rule =
-    policy.data && typeof policy.data === "object" && !Array.isArray(policy.data)
-      ? policy.data
-      : null;
   const fields = (
     <>
       <input type="hidden" name="towerId" value={tower.id} />

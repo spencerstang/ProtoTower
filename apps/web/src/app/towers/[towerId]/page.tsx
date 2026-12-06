@@ -133,7 +133,16 @@ export default async function TowerDetailPage(props: {
         practiceRepository.listRecent(tower.id, practiceRange),
       )
     : Promise.resolve({ status: "available", value: [] });
-  const [catalog, practiceHistory] = await Promise.all([catalogPromise, practicePromise]);
+  const [catalog, practiceHistory, policy] = await Promise.all([
+    catalogPromise,
+    practicePromise,
+    createSupabaseServerClient().then((db) => db?.rpc("tower_edit_policy", { tid: tower.id })),
+  ]);
+  const rule =
+    policy?.data && typeof policy.data === "object" && !Array.isArray(policy.data)
+      ? policy.data
+      : null;
+  const locked = rule?.["locked"] === true;
   const protocols = catalog.status === "available" ? catalog.value : [];
   const manuallyConfiguredUnmatched =
     tower.starterMatchKey === "unmatched" &&
@@ -233,7 +242,7 @@ export default async function TowerDetailPage(props: {
         ) : null}
 
         <ComparisonReport id={tower.id} />
-        <TowerPublicationPanel tower={tower} />
+        <TowerPublicationPanel tower={tower} rule={rule} />
         {starter ? (
           starterSurface ? (
             <StarterTowerPanel tower={tower} surface={starterSurface} catalog={protocols} />
@@ -256,6 +265,7 @@ export default async function TowerDetailPage(props: {
           </div>
         ) : outcomesEnabled ? (
           <TowerProductPanel
+            locked={locked}
             tower={tower}
             checkIn={setupReady ? checkIn : { status: "incomplete" }}
             starters={starters}
@@ -264,15 +274,17 @@ export default async function TowerDetailPage(props: {
           />
         ) : null}
 
-        <form action={renameTower} className="inline-form tower-rename">
-          <input type="hidden" name="towerId" value={tower.id} />
-          <input type="hidden" name="revision" value={tower.revision} />
-          <label htmlFor="title">Tower name</label>
-          <input id="title" name="title" defaultValue={tower.title} maxLength={80} required />
-          <button className="secondary-action" type="submit">
-            Rename
-          </button>
-        </form>
+        {!locked && (
+          <form action={renameTower} className="inline-form tower-rename">
+            <input type="hidden" name="towerId" value={tower.id} />
+            <input type="hidden" name="revision" value={tower.revision} />
+            <label htmlFor="title">Tower name</label>
+            <input id="title" name="title" defaultValue={tower.title} maxLength={80} required />
+            <button className="secondary-action" type="submit">
+              Rename
+            </button>
+          </form>
+        )}
 
         {starter ? null : (
           <>
@@ -346,36 +358,40 @@ export default async function TowerDetailPage(props: {
                             ) : null}
                           </div>
                           <div className="item-actions">
-                            <form action={moveTowerItemUp}>
-                              <input type="hidden" name="towerId" value={tower.id} />
-                              <input type="hidden" name="revision" value={tower.revision} />
-                              <input type="hidden" name="protocolId" value={item.protocolId} />
-                              <button
-                                type="submit"
-                                disabled={index === 0}
-                                aria-label={`Move ${protocol?.title ?? "protocol"} up`}
-                              >
-                                ↑
-                              </button>
-                            </form>
-                            <form action={moveTowerItemDown}>
-                              <input type="hidden" name="towerId" value={tower.id} />
-                              <input type="hidden" name="revision" value={tower.revision} />
-                              <input type="hidden" name="protocolId" value={item.protocolId} />
-                              <button
-                                type="submit"
-                                disabled={index === tower.items.length - 1}
-                                aria-label={`Move ${protocol?.title ?? "protocol"} down`}
-                              >
-                                ↓
-                              </button>
-                            </form>
-                            <form action={removeTowerItemAction}>
-                              <input type="hidden" name="towerId" value={tower.id} />
-                              <input type="hidden" name="revision" value={tower.revision} />
-                              <input type="hidden" name="protocolId" value={item.protocolId} />
-                              <button type="submit">Remove</button>
-                            </form>
+                            {!locked && (
+                              <>
+                                <form action={moveTowerItemUp}>
+                                  <input type="hidden" name="towerId" value={tower.id} />
+                                  <input type="hidden" name="revision" value={tower.revision} />
+                                  <input type="hidden" name="protocolId" value={item.protocolId} />
+                                  <button
+                                    type="submit"
+                                    disabled={index === 0}
+                                    aria-label={`Move ${protocol?.title ?? "protocol"} up`}
+                                  >
+                                    ↑
+                                  </button>
+                                </form>
+                                <form action={moveTowerItemDown}>
+                                  <input type="hidden" name="towerId" value={tower.id} />
+                                  <input type="hidden" name="revision" value={tower.revision} />
+                                  <input type="hidden" name="protocolId" value={item.protocolId} />
+                                  <button
+                                    type="submit"
+                                    disabled={index === tower.items.length - 1}
+                                    aria-label={`Move ${protocol?.title ?? "protocol"} down`}
+                                  >
+                                    ↓
+                                  </button>
+                                </form>
+                                <form action={removeTowerItemAction}>
+                                  <input type="hidden" name="towerId" value={tower.id} />
+                                  <input type="hidden" name="revision" value={tower.revision} />
+                                  <input type="hidden" name="protocolId" value={item.protocolId} />
+                                  <button type="submit">Remove</button>
+                                </form>
+                              </>
+                            )}
                           </div>
                         </li>
                       );
@@ -481,18 +497,20 @@ export default async function TowerDetailPage(props: {
                         <p>{protocol.summary}</p>
                         <small>Current published version {protocol.version}</small>
                       </div>
-                      <form action={addTowerItemAction}>
-                        <input type="hidden" name="towerId" value={tower.id} />
-                        <input type="hidden" name="revision" value={tower.revision} />
-                        <input type="hidden" name="protocolId" value={protocol.id} />
-                        <button
-                          className="secondary-action"
-                          type="submit"
-                          disabled={tower.items.length >= maximumItemsPerTower}
-                        >
-                          Add to {tower.title}
-                        </button>
-                      </form>
+                      {!locked && (
+                        <form action={addTowerItemAction}>
+                          <input type="hidden" name="towerId" value={tower.id} />
+                          <input type="hidden" name="revision" value={tower.revision} />
+                          <input type="hidden" name="protocolId" value={protocol.id} />
+                          <button
+                            className="secondary-action"
+                            type="submit"
+                            disabled={tower.items.length >= maximumItemsPerTower}
+                          >
+                            Add to {tower.title}
+                          </button>
+                        </form>
+                      )}
                     </li>
                   ))}
                 </ul>

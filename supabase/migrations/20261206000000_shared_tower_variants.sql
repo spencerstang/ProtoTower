@@ -196,8 +196,15 @@ do $bridge$
 declare src text:=pg_get_functiondef('public.assistant_resource(text,text,text,uuid,uuid,jsonb,text)'::regprocedure);
 begin
  if position('elsif kind=''comparison_start''' in src)=0 then raise exception 'Unexpected assistant schema';end if;
- src:=replace(src,'''protocol_feedback'') or verb not in','''protocol_feedback'',''variant'',''edit_policy'') or verb not in');
+ src:=replace(src,'''protocol_feedback'') or verb not in','''protocol_feedback'',''variant'',''edit_policy'',''adoption'',''correction'') or verb not in');
+ src:=replace(src,'''protocol_feedback'') then raise no_data_found','''protocol_feedback'',''adoption'') then raise no_data_found');
  src:=replace(src,'elsif kind=''comparison_start'' and verb=''post'' then',$action$
+ elsif kind='adoption' and verb='post' then
+  perform set_config('request.jwt.claim.sub',g.owner_id::text,true);
+  result:=jsonb_build_object('towerId',public.adopt_tower((input->>'referenceId')::uuid,(input->>'privateInvitation')::boolean,input->'plan'));
+ elsif kind='correction' and verb='post' then
+  perform set_config('request.jwt.claim.sub',g.owner_id::text,true);
+  result:=jsonb_build_object('requestId',public.request_tower_correction(tid,input->>'field',(input->>'rowId')::uuid,input->>'original',input->>'replacement'));
  elsif kind='edit_policy' and verb='get' then
   perform set_config('request.jwt.claim.sub',g.owner_id::text,true);result:=public.tower_edit_policy(tid);
  elsif kind='variant' and verb='post' then

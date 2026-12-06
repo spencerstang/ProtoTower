@@ -694,7 +694,8 @@ test("the owner publishes a reviewed stack and can withdraw its public page", as
   await expect(
     panel.getByText("You can edit the entire plan until another person adopts it."),
   ).toBeVisible();
-  await requestAndConfirm(visitor, request, "tower-adopter@example.test", { destination: url });
+  await requestAndConfirm(visitor, request, "tower-adopter@example.test");
+  await visitor.goto(url);
   await visitor.getByRole("button", { name: "Adopt this tower" }).click();
   await expect(visitor).toHaveURL(/\/towers\/[a-f0-9-]+$/u);
   await page.reload();

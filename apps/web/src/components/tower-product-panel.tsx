@@ -55,6 +55,7 @@ export type TowerCheckInView =
   | Readonly<{ status: "open"; period: string; record: StoredTowerCheckIn | null }>;
 
 export function TowerProductPanel(props: {
+  locked?: boolean;
   tower: PersonalTower;
   checkIn: TowerCheckInView;
   starters: readonly SetupStarter[];
@@ -227,293 +228,300 @@ export function TowerProductPanel(props: {
         </section>
       ) : null}
 
-      <section aria-labelledby="owned-protocols-heading">
-        <h2 id="owned-protocols-heading">Edit protocols</h2>
-        <ul className="owned-protocol-list">
-          {tower.protocols.map((protocol) => (
-            <li key={protocol.id}>
-              <form action={saveTowerProtocol} className="stacked-form">
-                <input type="hidden" name="towerId" value={tower.id} />
-                <input type="hidden" name="revision" value={tower.revision} />
-                <input type="hidden" name="protocolId" value={protocol.id} />
-                {protocol.sourceProtocolId ? (
-                  <>
-                    <label htmlFor={`protocol-note-${protocol.id}`}>
-                      My version of {protocol.title} (optional)
-                    </label>
-                    <textarea
-                      id={`protocol-note-${protocol.id}`}
-                      name="personalNote"
-                      defaultValue={protocol.personalNote ?? ""}
-                      maxLength={280}
-                      rows={2}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <label htmlFor={`protocol-name-${protocol.id}`}>
-                      Name for {protocol.title}
+      {!props.locked && (
+        <>
+          <section aria-labelledby="owned-protocols-heading">
+            <h2 id="owned-protocols-heading">Edit protocols</h2>
+            <ul className="owned-protocol-list">
+              {tower.protocols.map((protocol) => (
+                <li key={protocol.id}>
+                  <form action={saveTowerProtocol} className="stacked-form">
+                    <input type="hidden" name="towerId" value={tower.id} />
+                    <input type="hidden" name="revision" value={tower.revision} />
+                    <input type="hidden" name="protocolId" value={protocol.id} />
+                    {protocol.sourceProtocolId ? (
+                      <>
+                        <label htmlFor={`protocol-note-${protocol.id}`}>
+                          My version of {protocol.title} (optional)
+                        </label>
+                        <textarea
+                          id={`protocol-note-${protocol.id}`}
+                          name="personalNote"
+                          defaultValue={protocol.personalNote ?? ""}
+                          maxLength={280}
+                          rows={2}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <label htmlFor={`protocol-name-${protocol.id}`}>
+                          Name for {protocol.title}
+                        </label>
+                        <input
+                          id={`protocol-name-${protocol.id}`}
+                          name="title"
+                          defaultValue={protocol.title}
+                          maxLength={80}
+                          required
+                        />
+                        <label htmlFor={`protocol-how-${protocol.id}`}>
+                          Instructions for {protocol.title}
+                        </label>
+                        <input
+                          id={`protocol-how-${protocol.id}`}
+                          name="howTo"
+                          defaultValue={protocol.howTo}
+                          maxLength={280}
+                          required
+                        />
+                      </>
+                    )}
+                    <button className="secondary-action" type="submit">
+                      Save protocol: {protocol.title}
+                    </button>
+                  </form>
+                  <form action={removeTowerProtocol}>
+                    <input type="hidden" name="towerId" value={tower.id} />
+                    <input type="hidden" name="revision" value={tower.revision} />
+                    <input type="hidden" name="protocolId" value={protocol.id} />
+                    <button type="submit">Remove protocol: {protocol.title}</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+            <form action={addCustomTowerProtocol} className="stacked-form">
+              <label htmlFor="added-protocol-name">Custom protocol name</label>
+              <input id="added-protocol-name" name="title" maxLength={80} required />
+              <label htmlFor="added-protocol-how">Custom how-to</label>
+              <input id="added-protocol-how" name="howTo" maxLength={280} required />
+              <input type="hidden" name="towerId" value={tower.id} />
+              <input type="hidden" name="revision" value={tower.revision} />
+              <button
+                className="secondary-action"
+                type="submit"
+                disabled={tower.protocols.length >= maximumTowerProtocols}
+              >
+                Add protocol
+              </button>
+            </form>
+            <form action={addStarterTowerProtocol} className="inline-form">
+              <input type="hidden" name="towerId" value={tower.id} />
+              <input type="hidden" name="revision" value={tower.revision} />
+              <label htmlFor="starter-protocol">Library protocol</label>
+              <select
+                id="starter-protocol"
+                name="starter"
+                required
+                disabled={props.starters.length === 0}
+              >
+                {props.starters.map((starter) => (
+                  <option key={starter.id} value={`${starter.id}@${starter.version}`}>
+                    {starter.title}
+                  </option>
+                ))}
+              </select>
+              <label htmlFor="added-library-note">
+                My version of the selected library protocol (optional)
+              </label>
+              <input
+                id="added-library-note"
+                name="personalNote"
+                maxLength={280}
+                disabled={props.starters.length === 0}
+              />
+              <button
+                className="secondary-action"
+                type="submit"
+                disabled={
+                  props.catalogUnavailable ||
+                  props.starters.length === 0 ||
+                  tower.protocols.length >= maximumTowerProtocols
+                }
+              >
+                Add library protocol
+              </button>
+            </form>
+          </section>
+
+          <section aria-labelledby="owned-outcomes-heading">
+            <h2 id="owned-outcomes-heading">Manage measurements</h2>
+            <p className="form-help">
+              A display name describes the measure; its response type defines what values it
+              records. To use another scale, add a new measure below so earlier entries keep their
+              original meaning.
+            </p>
+            <ul className="metric-list">
+              {tower.metrics.map((metric) => (
+                <li key={metric.id}>
+                  <span>
+                    {metric.label} ({metricScale(metric.shape, metric.unit)})
+                  </span>
+                  <p className="form-help">
+                    Response type: {metricScale(metric.shape, metric.unit)} ·{" "}
+                    {metric.kind === "final" ? "Required at check-in" : "Optional at check-in"}.{" "}
+                    <a href="#add-custom-measure">Add a measure with another response type</a>.
+                  </p>
+                  {metricGuidance(metric.presetKey) ? (
+                    <p className="form-help">{metricGuidance(metric.presetKey)}</p>
+                  ) : null}
+                  <form action={renameTowerMetric} className="inline-form">
+                    <input type="hidden" name="towerId" value={tower.id} />
+                    <input type="hidden" name="revision" value={tower.revision} />
+                    <input type="hidden" name="metricId" value={metric.id} />
+                    <label htmlFor={`rename-metric-${metric.id}`}>
+                      Display name for {metric.label}
                     </label>
                     <input
-                      id={`protocol-name-${protocol.id}`}
-                      name="title"
-                      defaultValue={protocol.title}
+                      id={`rename-metric-${metric.id}`}
+                      name="label"
+                      defaultValue={metric.label}
                       maxLength={80}
                       required
                     />
-                    <label htmlFor={`protocol-how-${protocol.id}`}>
-                      Instructions for {protocol.title}
-                    </label>
-                    <input
-                      id={`protocol-how-${protocol.id}`}
-                      name="howTo"
-                      defaultValue={protocol.howTo}
-                      maxLength={280}
-                      required
-                    />
-                  </>
-                )}
-                <button className="secondary-action" type="submit">
-                  Save protocol: {protocol.title}
-                </button>
-              </form>
-              <form action={removeTowerProtocol}>
-                <input type="hidden" name="towerId" value={tower.id} />
-                <input type="hidden" name="revision" value={tower.revision} />
-                <input type="hidden" name="protocolId" value={protocol.id} />
-                <button type="submit">Remove protocol: {protocol.title}</button>
-              </form>
-            </li>
-          ))}
-        </ul>
-        <form action={addCustomTowerProtocol} className="stacked-form">
-          <label htmlFor="added-protocol-name">Custom protocol name</label>
-          <input id="added-protocol-name" name="title" maxLength={80} required />
-          <label htmlFor="added-protocol-how">Custom how-to</label>
-          <input id="added-protocol-how" name="howTo" maxLength={280} required />
-          <input type="hidden" name="towerId" value={tower.id} />
-          <input type="hidden" name="revision" value={tower.revision} />
-          <button
-            className="secondary-action"
-            type="submit"
-            disabled={tower.protocols.length >= maximumTowerProtocols}
-          >
-            Add protocol
-          </button>
-        </form>
-        <form action={addStarterTowerProtocol} className="inline-form">
-          <input type="hidden" name="towerId" value={tower.id} />
-          <input type="hidden" name="revision" value={tower.revision} />
-          <label htmlFor="starter-protocol">Library protocol</label>
-          <select
-            id="starter-protocol"
-            name="starter"
-            required
-            disabled={props.starters.length === 0}
-          >
-            {props.starters.map((starter) => (
-              <option key={starter.id} value={`${starter.id}@${starter.version}`}>
-                {starter.title}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="added-library-note">
-            My version of the selected library protocol (optional)
-          </label>
-          <input
-            id="added-library-note"
-            name="personalNote"
-            maxLength={280}
-            disabled={props.starters.length === 0}
-          />
-          <button
-            className="secondary-action"
-            type="submit"
-            disabled={
-              props.catalogUnavailable ||
-              props.starters.length === 0 ||
-              tower.protocols.length >= maximumTowerProtocols
-            }
-          >
-            Add library protocol
-          </button>
-        </form>
-      </section>
-
-      <section aria-labelledby="owned-outcomes-heading">
-        <h2 id="owned-outcomes-heading">Manage measurements</h2>
-        <p className="form-help">
-          A display name describes the measure; its response type defines what values it records. To
-          use another scale, add a new measure below so earlier entries keep their original meaning.
-        </p>
-        <ul className="metric-list">
-          {tower.metrics.map((metric) => (
-            <li key={metric.id}>
-              <span>
-                {metric.label} ({metricScale(metric.shape, metric.unit)})
-              </span>
-              <p className="form-help">
-                Response type: {metricScale(metric.shape, metric.unit)} ·{" "}
-                {metric.kind === "final" ? "Required at check-in" : "Optional at check-in"}.{" "}
-                <a href="#add-custom-measure">Add a measure with another response type</a>.
-              </p>
-              {metricGuidance(metric.presetKey) ? (
-                <p className="form-help">{metricGuidance(metric.presetKey)}</p>
-              ) : null}
-              <form action={renameTowerMetric} className="inline-form">
-                <input type="hidden" name="towerId" value={tower.id} />
-                <input type="hidden" name="revision" value={tower.revision} />
-                <input type="hidden" name="metricId" value={metric.id} />
-                <label htmlFor={`rename-metric-${metric.id}`}>
-                  Display name for {metric.label}
-                </label>
-                <input
-                  id={`rename-metric-${metric.id}`}
-                  name="label"
-                  defaultValue={metric.label}
-                  maxLength={80}
-                  required
-                />
-                <button type="submit">Save measure name: {metric.label}</button>
-              </form>
-              <form action={removeTowerMetric}>
-                <input type="hidden" name="towerId" value={tower.id} />
-                <input type="hidden" name="revision" value={tower.revision} />
-                <input type="hidden" name="metricId" value={metric.id} />
-                <button type="submit">Remove measure: {metric.label}</button>
-              </form>
-            </li>
-          ))}
-        </ul>
-        <form action={addPresetMetric} className="inline-form">
-          <input type="hidden" name="towerId" value={tower.id} />
-          <input type="hidden" name="revision" value={tower.revision} />
-          <label htmlFor="preset-metric">Preset measure</label>
-          <select
-            id="preset-metric"
-            name="preset"
-            required
-            disabled={availablePresets.length === 0}
-          >
-            {availablePresets.map((preset) => (
-              <option key={preset.key} value={preset.key}>
-                {preset.label} ({metricScale(preset.shape)}) ·{" "}
-                {preset.kind === "final" ? "required" : "optional"}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="new-preset-name">Display name for the selected preset (optional)</label>
-          <input
-            id="new-preset-name"
-            name="presetLabel"
-            maxLength={80}
-            disabled={availablePresets.length === 0}
-          />
-          <button
-            className="secondary-action"
-            type="submit"
-            disabled={
-              availablePresets.length === 0 || tower.metrics.length >= maximumMetricsPerTower
-            }
-          >
-            Add preset
-          </button>
-        </form>
-        <form id="add-custom-measure" action={addCustomMetric} className="stacked-form">
-          <h3>Add a measurement</h3>
-          <p className="form-help">
-            Choose a name and response type. Use a rating for subjective quality, hours for
-            duration, or Number for an actual measured value.
-          </p>
-          <input type="hidden" name="towerId" value={tower.id} />
-          <input type="hidden" name="revision" value={tower.revision} />
-          <label htmlFor="custom-measure-name">Custom measure name</label>
-          <input id="custom-measure-name" name="customMetricLabel" maxLength={80} required />
-          <label htmlFor="custom-measure-shape">Response type</label>
-          <select id="custom-measure-shape" name="customMetricShape" required defaultValue="">
-            <option value="">Choose a response type</option>
-            {customShapes.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="custom-measure-unit">Unit for Number, optional</label>
-          <input id="custom-measure-unit" name="customMetricUnit" maxLength={24} />
-          <button
-            className="secondary-action"
-            type="submit"
-            disabled={tower.metrics.length >= maximumMetricsPerTower}
-          >
-            Add custom measure
-          </button>
-        </form>
-      </section>
-
-      <section aria-labelledby="definition-heading">
-        <h2 id="definition-heading">Definition</h2>
-        <form action={saveTowerDefinition} className="inline-form">
-          <input type="hidden" name="towerId" value={tower.id} />
-          <input type="hidden" name="revision" value={tower.revision} />
-          <label htmlFor="tower-definition">One-line definition, optional</label>
-          <input
-            id="tower-definition"
-            name="definition"
-            defaultValue={tower.definition ?? ""}
-            maxLength={160}
-          />
-          <button className="secondary-action" type="submit">
-            Save definition
-          </button>
-        </form>
-      </section>
-
-      <section aria-labelledby="rhythm-heading">
-        <h2 id="rhythm-heading">Check-in rhythm</h2>
-        <form action={saveTowerRhythm} className="stacked-form">
-          <input type="hidden" name="towerId" value={tower.id} />
-          <input type="hidden" name="revision" value={tower.revision} />
-          <fieldset>
-            <legend>How often</legend>
-            {cadences
-              .filter((cadence) => cadence !== "custom")
-              .map((cadence) => (
-                <label key={cadence}>
-                  <input
-                    type="radio"
-                    name="cadence"
-                    value={cadence}
-                    defaultChecked={tower.cadence === cadence}
-                  />
-                  {cadenceChoiceLabels[cadence]}
-                </label>
+                    <button type="submit">Save measure name: {metric.label}</button>
+                  </form>
+                  <form action={removeTowerMetric}>
+                    <input type="hidden" name="towerId" value={tower.id} />
+                    <input type="hidden" name="revision" value={tower.revision} />
+                    <input type="hidden" name="metricId" value={metric.id} />
+                    <button type="submit">Remove measure: {metric.label}</button>
+                  </form>
+                </li>
               ))}
-          </fieldset>
-          <button className="secondary-action" type="submit">
-            Save rhythm
-          </button>
-        </form>
-        <form action={saveTowerRhythm} className="stacked-form">
-          <input type="hidden" name="towerId" value={tower.id} />
-          <input type="hidden" name="revision" value={tower.revision} />
-          <input type="hidden" name="cadence" value="custom" />
-          <p className="form-help">
-            Specific dates use the same check-in. A date opens only on that day.
-          </p>
-          {dateSlots.map((date, index) => (
-            <input
-              key={`${date}-${index}`}
-              type="date"
-              name="customDate"
-              defaultValue={date}
-              aria-label={`Specific date ${index + 1}`}
-            />
-          ))}
-          <button className="secondary-action" type="submit">
-            Save specific dates
-          </button>
-        </form>
-      </section>
+            </ul>
+            <form action={addPresetMetric} className="inline-form">
+              <input type="hidden" name="towerId" value={tower.id} />
+              <input type="hidden" name="revision" value={tower.revision} />
+              <label htmlFor="preset-metric">Preset measure</label>
+              <select
+                id="preset-metric"
+                name="preset"
+                required
+                disabled={availablePresets.length === 0}
+              >
+                {availablePresets.map((preset) => (
+                  <option key={preset.key} value={preset.key}>
+                    {preset.label} ({metricScale(preset.shape)}) ·{" "}
+                    {preset.kind === "final" ? "required" : "optional"}
+                  </option>
+                ))}
+              </select>
+              <label htmlFor="new-preset-name">
+                Display name for the selected preset (optional)
+              </label>
+              <input
+                id="new-preset-name"
+                name="presetLabel"
+                maxLength={80}
+                disabled={availablePresets.length === 0}
+              />
+              <button
+                className="secondary-action"
+                type="submit"
+                disabled={
+                  availablePresets.length === 0 || tower.metrics.length >= maximumMetricsPerTower
+                }
+              >
+                Add preset
+              </button>
+            </form>
+            <form id="add-custom-measure" action={addCustomMetric} className="stacked-form">
+              <h3>Add a measurement</h3>
+              <p className="form-help">
+                Choose a name and response type. Use a rating for subjective quality, hours for
+                duration, or Number for an actual measured value.
+              </p>
+              <input type="hidden" name="towerId" value={tower.id} />
+              <input type="hidden" name="revision" value={tower.revision} />
+              <label htmlFor="custom-measure-name">Custom measure name</label>
+              <input id="custom-measure-name" name="customMetricLabel" maxLength={80} required />
+              <label htmlFor="custom-measure-shape">Response type</label>
+              <select id="custom-measure-shape" name="customMetricShape" required defaultValue="">
+                <option value="">Choose a response type</option>
+                {customShapes.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <label htmlFor="custom-measure-unit">Unit for Number, optional</label>
+              <input id="custom-measure-unit" name="customMetricUnit" maxLength={24} />
+              <button
+                className="secondary-action"
+                type="submit"
+                disabled={tower.metrics.length >= maximumMetricsPerTower}
+              >
+                Add custom measure
+              </button>
+            </form>
+          </section>
+
+          <section aria-labelledby="definition-heading">
+            <h2 id="definition-heading">Definition</h2>
+            <form action={saveTowerDefinition} className="inline-form">
+              <input type="hidden" name="towerId" value={tower.id} />
+              <input type="hidden" name="revision" value={tower.revision} />
+              <label htmlFor="tower-definition">One-line definition, optional</label>
+              <input
+                id="tower-definition"
+                name="definition"
+                defaultValue={tower.definition ?? ""}
+                maxLength={160}
+              />
+              <button className="secondary-action" type="submit">
+                Save definition
+              </button>
+            </form>
+          </section>
+
+          <section aria-labelledby="rhythm-heading">
+            <h2 id="rhythm-heading">Check-in rhythm</h2>
+            <form action={saveTowerRhythm} className="stacked-form">
+              <input type="hidden" name="towerId" value={tower.id} />
+              <input type="hidden" name="revision" value={tower.revision} />
+              <fieldset>
+                <legend>How often</legend>
+                {cadences
+                  .filter((cadence) => cadence !== "custom")
+                  .map((cadence) => (
+                    <label key={cadence}>
+                      <input
+                        type="radio"
+                        name="cadence"
+                        value={cadence}
+                        defaultChecked={tower.cadence === cadence}
+                      />
+                      {cadenceChoiceLabels[cadence]}
+                    </label>
+                  ))}
+              </fieldset>
+              <button className="secondary-action" type="submit">
+                Save rhythm
+              </button>
+            </form>
+            <form action={saveTowerRhythm} className="stacked-form">
+              <input type="hidden" name="towerId" value={tower.id} />
+              <input type="hidden" name="revision" value={tower.revision} />
+              <input type="hidden" name="cadence" value="custom" />
+              <p className="form-help">
+                Specific dates use the same check-in. A date opens only on that day.
+              </p>
+              {dateSlots.map((date, index) => (
+                <input
+                  key={`${date}-${index}`}
+                  type="date"
+                  name="customDate"
+                  defaultValue={date}
+                  aria-label={`Specific date ${index + 1}`}
+                />
+              ))}
+              <button className="secondary-action" type="submit">
+                Save specific dates
+              </button>
+            </form>
+          </section>
+        </>
+      )}
     </div>
   );
 }
