@@ -6523,8 +6523,8 @@
                 "additionalProperties": false
               },
               "example": {
-                "goal": "skip-an-impulse-buy",
-                "arm": "carry-four-quarters"
+                "goal": "reach-out-to-an-old-friend",
+                "arm": "message-current-friends"
               }
             }
           }
@@ -6594,11 +6594,11 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "goal": "skip-an-impulse-buy",
-                  "title": "Keep your cash at the candy counter",
-                  "arm": "carry-four-quarters",
+                  "goal": "reach-out-to-an-old-friend",
+                  "title": "Say hello to an old friend today",
+                  "arm": "message-current-friends",
                   "due": "2026-12-04",
-                  "measure": "Did you keep the whole dollar at this candy or gum offer?",
+                  "measure": "Did you send your old friend a message during this session?",
                   "outcome": "met",
                   "declaredChange": false,
                   "adapted": false
@@ -6699,11 +6699,11 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "goal": "skip-an-impulse-buy",
-                  "title": "Keep your cash at the candy counter",
-                  "arm": "carry-four-quarters",
+                  "goal": "reach-out-to-an-old-friend",
+                  "title": "Say hello to an old friend today",
+                  "arm": "message-current-friends",
                   "due": "2026-12-04",
-                  "measure": "Did you keep the whole dollar at this candy or gum offer?",
+                  "measure": "Did you send your old friend a message during this session?",
                   "outcome": "met",
                   "declaredChange": false,
                   "adapted": false
@@ -6814,8 +6814,8 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "goal": "skip-an-impulse-buy",
-                  "title": "Keep your cash at the candy counter",
+                  "goal": "reach-out-to-an-old-friend",
+                  "title": "Say hello to an old friend today",
                   "eligible": true,
                   "members": 1,
                   "average": 4,
@@ -6900,8 +6900,8 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "goal": "skip-an-impulse-buy",
-                  "title": "Keep your cash at the candy counter",
+                  "goal": "reach-out-to-an-old-friend",
+                  "title": "Say hello to an old friend today",
                   "eligible": true,
                   "members": 1,
                   "average": 4,
