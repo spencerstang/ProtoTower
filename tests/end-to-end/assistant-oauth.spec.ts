@@ -64,10 +64,13 @@ test("an assistant signs in with consent, refreshes, and loses access when disco
     });
   expect((await call()).status()).toBe(200);
   await page.goto("/account/assistant");
-  await page.getByText("Synthetic assistant · Connected", { exact: true }).last().click();
-  await page
+  const connection = page
+    .locator("form")
+    .filter({ has: page.getByText("Client ID " + client, { exact: true }) });
+  await connection.getByText("Synthetic assistant · Connected", { exact: true }).click();
+  await connection
     .getByRole("button", { name: "Revoke Synthetic assistant and remove client" })
-    .last()
     .click();
+  await expect(connection).toHaveCount(0);
   expect((await call()).status()).toBe(401);
 });
