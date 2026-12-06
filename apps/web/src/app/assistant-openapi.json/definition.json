@@ -6964,6 +6964,182 @@
         },
         "description": "Rate a protocol you have added and tried, from 1 to 5."
       }
+    },
+    "/api/v1/towers/{towerId}/variants": {
+      "post": {
+        "operationId": "createTowerVariant",
+        "x-resource": "variant",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "towerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "parent": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["towerId", "parent"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "towerId": "00000000-0000-4000-8000-000000000002",
+                  "parent": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": ["name"],
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Evening walks"
+              }
+            }
+          }
+        },
+        "description": "Create a private linked variant with a fresh outcome history."
+      }
+    },
+    "/api/v1/towers/{towerId}/edit-policy": {
+      "get": {
+        "operationId": "getTowerEditPolicy",
+        "x-resource": "edit_policy",
+        "parameters": [
+          {
+            "name": "towerId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "locked": {
+                      "type": "boolean"
+                    },
+                    "parent": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["locked", "parent"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "locked": false,
+                  "parent": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Read the first-adoption lock and parent variant ID."
+      }
     }
   }
 }

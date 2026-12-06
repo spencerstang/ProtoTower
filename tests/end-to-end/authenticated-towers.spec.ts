@@ -690,6 +690,15 @@ test("the owner publishes a reviewed stack and can withdraw its public page", as
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
     "Remember names after one introduction",
   );
+  await expect(panel.getByRole("button", { name: "Update Tower" })).toBeVisible();
+  await expect(
+    panel.getByText("You can edit the entire plan until another person adopts it."),
+  ).toBeVisible();
+  await requestAndConfirm(visitor, request, "tower-adopter@example.test", { destination: url });
+  await visitor.getByRole("button", { name: "Adopt this tower" }).click();
+  await expect(visitor).toHaveURL(/\/towers\/[a-f0-9-]+$/u);
+  await page.reload();
+  await expect(panel.getByText(/Someone has adopted this tower/u)).toBeVisible();
   await panel.getByRole("button", { name: "Make private" }).click();
   await expect(panel.getByText("Only you can see this tower.")).toBeVisible();
   expect((await visitor.goto(url))?.status()).toBe(404);

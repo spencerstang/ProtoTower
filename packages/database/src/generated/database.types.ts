@@ -605,6 +605,11 @@ export type Database = {
       }
       assistant_resource: {Args:{credential:string;kind:string;verb:string;tid:string|null;child:string|null;input:Json;request_key?:string};Returns:Json}
       comparison_protocol_feedback: {Args:{block_slug:string;stars_in?:number};Returns:Json}
+      adopt_tower:{Args:{reference_id:string;private_invitation:boolean;reviewed_plan:Json};Returns:string}
+      append_optional_measure:{Args:{tid:string;expected_revision:number;measure_label:string;measure_shape:string};Returns:undefined}
+      request_tower_correction:{Args:{tid:string;field_name:string;row_id:string;old_text:string;new_text:string};Returns:string}
+      tower_edit_policy:{Args:{tid:string};Returns:Json}
+      create_tower_variant:{Args:{tid:string;expected_revision:number;variant_name:string};Returns:string}
       comparison_catalog: {Args:Record<PropertyKey,never>;Returns:Json}
       my_comparison: {Args:{tid:string};Returns:Json}
       try_comparison: {Args:{goal_slug:string;arm_slug:string};Returns:string}

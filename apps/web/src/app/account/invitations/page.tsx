@@ -1,3 +1,4 @@
+import { AdoptTowerForm } from "@/components/adopt-tower-form";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
@@ -6,7 +7,11 @@ import { publicPreviewSchema } from "@protostack/tower-engine";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedPrincipal } from "@/lib/auth";
 import { signInPath } from "@/lib/auth-return";
-export default async function Invitations() {
+export default async function Invitations({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const principal = await getVerifiedPrincipal();
   if (principal.status === "available" && principal.principal.kind === "anonymous")
     redirect(signInPath("/account/invitations"));
@@ -22,6 +27,12 @@ export default async function Invitations() {
     : [];
   return (
     <main id="main-content">
+      {(await searchParams).error === "adoption" && (
+        <p role="alert">
+          Adoption could not be completed. Check your tower limit and ask the author to share their
+          latest plan.
+        </p>
+      )}
       <SiteHeader status="Private account" />
       <section className="tower-shell">
         <Link href="/account">← Account settings</Link>
@@ -33,6 +44,7 @@ export default async function Invitations() {
             <article key={id}>
               <h2>{plan.title}</h2>
               <PublicTowerPlan plan={plan} />
+              <AdoptTowerForm id={id} plan={plan} invited />
             </article>
           ))
         ) : (

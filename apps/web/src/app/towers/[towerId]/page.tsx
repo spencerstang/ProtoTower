@@ -36,6 +36,8 @@ import {
 } from "../actions";
 
 const errorMessages = {
+  variant: "Could not create the variant. Check its name and try again.",
+  "variant-limit": "Your account has reached its twelve-tower limit.",
   comparison: "Could not save your result. Check the follow-up date and try again.",
   invitation: "Could not update the invitation. Check the email and confirmation, then try again.",
   publication: "Choose a group and review the tower before publishing.",
@@ -59,11 +61,14 @@ const errorMessages = {
 } as const;
 
 const statusMessages = {
+  "measure-added": "Optional measure added.",
+  "correction-requested": "Typo fix submitted for admin review.",
+  variant: "Private variant created.",
   comparison: "Comparison result saved.",
   published: "Your tower is public.",
   unpublished: "Your tower is private.",
   invitation: "Private invitation updated.",
-  "group-saved": "Tower group saved.",
+  "group-saved": "Tower updated.",
   "protocol-note-saved": "My version saved.",
   "practice-recorded": "Practice recorded.",
   "practice-undone": "Practice record removed.",
