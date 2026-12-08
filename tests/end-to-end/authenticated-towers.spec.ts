@@ -674,7 +674,7 @@ test("a custom goal survives sign-in and an open check-in is offered only until 
 }) => {
   const goal = "Improve my sleep routine";
   await page.goto("/");
-  await page.getByText("Create my own goal", { exact: true }).click();
+  await page.locator("summary").filter({ hasText: "Create my own goal" }).click();
   await page.getByLabel("What’s your goal?").fill(goal);
   await page.getByRole("button", { name: "Continue with my goal" }).click();
   await expect(page).toHaveURL(/sign-in\?next=%2Ftowers%2Fnew$/u);

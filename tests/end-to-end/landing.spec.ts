@@ -22,7 +22,7 @@ test("a new visitor picks a goal and sees the plan before sign-in", async ({ pag
 test("mobile visitors can enter a custom goal and browse all goals", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
-  await page.getByText("Create my own goal", { exact: true }).click();
+  await page.locator("summary").filter({ hasText: "Create my own goal" }).click();
   await expect(page.getByLabel("What’s your goal?")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.getByRole("link", { name: "Browse more goals" }).click();
