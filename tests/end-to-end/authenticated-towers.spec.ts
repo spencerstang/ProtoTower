@@ -678,17 +678,19 @@ test("a custom goal survives sign-in and an open check-in is offered only until 
   await page.getByLabel("What’s your goal?").fill(goal);
   await page.getByRole("button", { name: "Continue with my goal" }).click();
   await expect(page).toHaveURL(/sign-in\?next=%2Ftowers%2Fnew$/u);
-  const draft = (await page.context().cookies()).find((cookie) => cookie.name === "pt-goal-draft");
-  expect(draft).toMatchObject({ path: "/towers/new", httpOnly: true, sameSite: "Lax" });
+  const draft = (await page.context().cookies()).find(
+    (cookie) => cookie.name === "pt-goal-pending",
+  );
+  expect(draft).toMatchObject({ path: "/auth/confirm", httpOnly: true, sameSite: "Lax" });
   await requestAndConfirm(page, request, "home-check-in@example.test", {
     destination: "/towers/new",
   });
   await expect(page.locator('input[name="intent"]')).toHaveValue(goal);
   await page.getByRole("button", { name: "Save my goal" }).click();
   await expect(page).toHaveURL(/\/towers\/[a-f0-9-]+$/u);
-  expect((await page.context().cookies()).some((cookie) => cookie.name === "pt-goal-draft")).toBe(
-    false,
-  );
+  expect(
+    (await page.context().cookies()).some((cookie) => cookie.name.startsWith("pt-goal-")),
+  ).toBe(false);
   const path = new URL(page.url()).pathname;
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your next check-in");
