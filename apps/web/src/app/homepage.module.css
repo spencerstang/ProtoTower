@@ -24,9 +24,10 @@
   margin: 0;
   max-width: 13ch;
   font-size: clamp(3.1rem, 5.9vw, 6rem);
-  font-weight: 760;
+  font-weight: 720;
   line-height: 1.01;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 .intro p {
   margin: 1.15rem 0;
