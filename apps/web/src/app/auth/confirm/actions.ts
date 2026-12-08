@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { authIntakeCookieName, parseAuthIntakeCookie } from "@/lib/auth-intake";
+import { resumeGoalAfterSignIn } from "@/lib/goal-draft";
 import { authReturnCookieName } from "@/lib/auth-return";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -25,5 +26,6 @@ export async function confirmMagicLink(): Promise<never> {
     redirect("/auth/confirm?error=invalid");
   }
   cookieStore.delete({ name: authReturnCookieName, path: "/auth" });
+  await resumeGoalAfterSignIn(intake.next);
   redirect(intake.next ?? "/towers");
 }

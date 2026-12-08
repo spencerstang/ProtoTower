@@ -643,9 +643,8 @@ test("a featured tower survives sign-in and saves its editable stack", async ({
   request,
 }) => {
   await page.goto("/");
-  const link = page.getByRole("link", {
-    name: "Use this tower: Remember names after one introduction",
-  });
+  await page.getByRole("link", { name: "Remember people’s names" }).click();
+  const link = page.getByRole("link", { name: "Use this plan" });
   const destination = await link.getAttribute("href");
   expect(destination).toBe("/towers/new/detailed?featured=remember-names");
   if (!destination) throw new Error("Missing featured setup link");
@@ -667,6 +666,45 @@ test("a featured tower survives sign-in and saves its editable stack", async ({
   await expect(
     page.getByRole("spinbutton", { name: "New names recalled the next day (%)", exact: true }),
   ).toBeVisible();
+});
+
+test("a custom goal survives sign-in and an open check-in is offered only until recorded", async ({
+  page,
+  request,
+}) => {
+  const goal = "Improve my sleep routine";
+  await page.goto("/");
+  await page.locator("summary").filter({ hasText: "Create my own goal" }).click();
+  await page.getByLabel("What’s your goal?").fill(goal);
+  await page.getByRole("button", { name: "Continue with my goal" }).click();
+  await expect(page).toHaveURL(/sign-in\?next=%2Ftowers%2Fnew$/u);
+  const draft = (await page.context().cookies()).find(
+    (cookie) => cookie.name === "pt-goal-pending",
+  );
+  expect(draft).toMatchObject({ path: "/auth/confirm", httpOnly: true, sameSite: "Lax" });
+  await requestAndConfirm(page, request, "home-check-in@example.test", {
+    destination: "/towers/new",
+  });
+  await expect(page.locator('input[name="intent"]')).toHaveValue(goal);
+  await page.getByRole("button", { name: "Save my goal" }).click();
+  await expect(page).toHaveURL(/\/towers\/[a-f0-9-]+$/u);
+  expect(
+    (await page.context().cookies()).some((cookie) => cookie.name.startsWith("pt-goal-")),
+  ).toBe(false);
+  const path = new URL(page.url()).pathname;
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your next check-in");
+  await expect(page.getByRole("link", { name: "Check in", exact: true })).toHaveAttribute(
+    "href",
+    path + "#starter-outcome",
+  );
+  await page.getByRole("link", { name: "Check in", exact: true }).click();
+  await page.getByRole("button", { name: "Save outcome", exact: true }).click();
+  await expect(page.getByText("Outcome for this week was saved.")).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "What would you like to improve?",
+  );
 });
 
 test("the owner publishes a reviewed stack and can withdraw its public page", async ({

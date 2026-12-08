@@ -1,8 +1,9 @@
-import type { TowerCategory } from "@protostack/tower-engine";
+import type { TowerCadence, TowerCategory } from "@protostack/tower-engine";
 import type { MetricPresetKey } from "@protostack/outcomes-engine";
 
 export type FeaturedSetup = Readonly<{
   category: TowerCategory;
+  cadence?: TowerCadence;
   title: string;
   outcome: string;
   protocols: readonly Readonly<{ title: string; howTo: string }>[];
@@ -12,6 +13,7 @@ export type FeaturedSetup = Readonly<{
 export const featuredTowers = [
   {
     slug: "remember-names",
+    cadence: "daily",
     category: "skills",
     title: "Remember names after one introduction",
     protocols: [
