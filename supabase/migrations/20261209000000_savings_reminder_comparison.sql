@@ -1,5 +1,5 @@
--- Penny Proto comparison for Detroit date 2026-12-09.
 begin;
+-- Penny Proto comparison for Detroit date 2026-12-09.
 insert into app_private.comparison_goals(slug,content)
 select entry->>'slug',entry from jsonb_array_elements($catalog$
 [
