@@ -58,10 +58,15 @@ values
 
 
 set local role anon;
-select is(jsonb_array_length(public.comparison_catalog()),5,'five active comparisons');
-select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),10,'ten paired towers');
+select is(jsonb_array_length(public.comparison_catalog()),6,'six active comparisons');
+select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),12,'twelve paired towers');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000001',true);
+select is(public.my_comparison(public.try_comparison('save-ten-dollars-this-week', arm))->>'measure',
+  g->>'measure', 'savings stack copies the shared finish line: ' || arm)
+from jsonb_array_elements(public.comparison_catalog()) g,
+lateral (select jsonb_array_elements(g->'arms')->>'slug' as arm) arms
+where g->>'slug'='save-ten-dollars-this-week';
 create temporary table attempts as select public.try_comparison('reach-out-to-an-old-friend','message-current-friends') as tid;
 select is(public.try_comparison('reach-out-to-an-old-friend','message-current-friends'),tid,'retry retains one tower') from attempts;
 select is((select count(*) from public.tower_protocols where tower_id=tid and source_protocol_id is not null),2::bigint,'copy uses two library references') from attempts;
@@ -72,7 +77,7 @@ select is(public.comparison_protocol_feedback('message-current-friends',4)->>'me
 create temporary table ck as select public.set_new_assistant_permissions(array['read','write'],30)->>'token' as key;
 grant select on ck,attempts to anon;
 set local role anon;
-select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),5,'assistant can discover pairs') from ck;
+select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),6,'assistant can discover pairs') from ck;
 select is(public.assistant_resource(key,'comparison_start','post',null,null,'{"goal":"reach-out-to-an-old-friend","arm":"message-current-friends"}','compare1')->'data'->>'towerId',tid::text,'assistant can try tower') from ck,attempts;
 select is(public.assistant_resource(key,'comparison_result','patch',tid,null,'{"outcome":"met","changed":false}')->'data'->>'outcome','met','assistant can report outcome') from ck,attempts;
 set local role authenticated;
