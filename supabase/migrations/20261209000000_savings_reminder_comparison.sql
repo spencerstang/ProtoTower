@@ -14,7 +14,7 @@ select entry->>'slug',entry from jsonb_array_elements($catalog$
     "shared": {
       "slug": "start-an-empty-savings-envelope",
       "title": "Start with an empty envelope",
-      "steps": "Try this if you use US dollars and can spare $10 after essentials. Pick one future expense and an empty envelope. Set one phone reminder for noon on day 3. During the week, put spare cash toward that expense in the envelope. Count only money you newly set aside from spending money."
+      "steps": "If you use US dollars and can spare $10 after essentials, choose a future expense. Start with an empty envelope. Set one phone reminder for noon on day 3. Over the week, put cash from your spending money into the envelope. Leave existing savings out."
     },
     "arms": [
       {
