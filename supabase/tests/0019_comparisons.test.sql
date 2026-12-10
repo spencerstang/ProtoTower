@@ -62,11 +62,12 @@ select is(jsonb_array_length(public.comparison_catalog()),6,'six active comparis
 select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),12,'twelve paired towers');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000001',true);
-select is(public.my_comparison(public.try_comparison('save-ten-dollars-this-week', arm))->>'measure',
-  g->>'measure', 'savings stack copies the shared finish line: ' || arm)
-from jsonb_array_elements(public.comparison_catalog()) g,
-lateral (select jsonb_array_elements(g->'arms')->>'slug' as arm) arms
+create temporary table savings_attempts as
+select public.try_comparison(g->>'slug', a->>'slug') as tid, g->>'measure' as measure, a->>'slug' as arm
+from jsonb_array_elements(public.comparison_catalog()) g, jsonb_array_elements(g->'arms') a
 where g->>'slug'='save-ten-dollars-this-week';
+select is(public.my_comparison(tid)->>'measure', measure, 'savings stack uses the shared finish line: ' || arm) from savings_attempts;
+select ok(public.my_comparison(tid)->>'outcome' is null, 'unreported savings outcome stays missing') from savings_attempts;
 create temporary table attempts as select public.try_comparison('reach-out-to-an-old-friend','message-current-friends') as tid;
 select is(public.try_comparison('reach-out-to-an-old-friend','message-current-friends'),tid,'retry retains one tower') from attempts;
 select is((select count(*) from public.tower_protocols where tower_id=tid and source_protocol_id is not null),2::bigint,'copy uses two library references') from attempts;
