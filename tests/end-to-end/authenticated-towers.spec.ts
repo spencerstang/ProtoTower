@@ -427,6 +427,13 @@ test("two library and two custom protocols retain personalizations and measureme
     .getByLabel("Second custom protocol instructions", { exact: true })
     .fill("Use the second synthetic plan.");
   await expect(page.getByRole("button", { name: "Add another custom protocol" })).toBeEnabled();
+  await page
+    .getByRole("checkbox", { name: "Goal complete (complete or incomplete)", exact: true })
+    .check();
+  await page.getByRole("button", { name: "Add a custom measure" }).click();
+  await page.locator("#custom-metric-name-1").fill("Value estimate");
+  await page.locator("#custom-metric-kind-1").selectOption("ongoing");
+  await page.locator("#custom-metric-shape-1").selectOption("text");
   await page.getByRole("checkbox", { name: "Percent successful (0–100%)", exact: true }).check();
   await page
     .getByLabel("Display name for Percent successful (optional)")
@@ -460,7 +467,10 @@ test("two library and two custom protocols retain personalizations and measureme
   await page.getByRole("button", { name: "75%", exact: true }).click();
   await percent.press("ArrowDown");
   await expect(percent).toHaveValue("65");
-  await percent.fill("75");
+  await page.getByRole("radio", { name: "Incomplete", exact: true }).check();
+  const estimate = page.getByRole("spinbutton", { name: "Value estimate", exact: true });
+  await estimate.fill("7250000");
+  await percent.fill("8");
   await page.getByRole("button", { name: "Save check-in", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Check-in saved.", exact: true })).toBeVisible();
   await page
@@ -470,8 +480,9 @@ test("two library and two custom protocols retain personalizations and measureme
     .getByRole("button", { name: "Save measure name: Planned sessions done", exact: true })
     .click();
   await expect(page.getByRole("spinbutton", { name: "Sessions done", exact: true })).toHaveValue(
-    "75",
+    "8",
   );
+  await expect(estimate).toHaveValue("7250000");
   await page
     .getByLabel(`My version of ${title} (optional)`, { exact: true })
     .fill("My updated adaptation");
