@@ -11,7 +11,7 @@ export default async function FeaturedGoalPage({ params }: { params: Promise<{ s
   return (
     <main id="main-content">
       <SiteHeader />
-      <section className="auth-shell" aria-labelledby="goal-heading">
+      <section className="auth-shell featured-plan" aria-labelledby="goal-heading">
         <Link className="back-link" href="/goals">
           ← Browse goals
         </Link>

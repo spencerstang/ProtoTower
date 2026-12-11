@@ -13,3 +13,7 @@ health claim.
 Catalog pins and the existing practice check-in remain. Sharing with another person is
 stored as a preference and does not grant access. Database tests for this migration were
 not executed in the environment that prepared this note because Docker was unavailable.
+
+### Outcome entry
+
+The percentage field accepts whole percentages from 0 through 100. Choose a common percentage, type an exact value, or use the up and down keys for ten-point changes. Leave optional measures empty to skip them. Existing text measures named “Value estimate” or beginning with those words accept whole amounts in the check-in form and retain their original history. The form reports date, measurement and storage failures separately. A failed validation keeps the draft on screen while the page remains open.

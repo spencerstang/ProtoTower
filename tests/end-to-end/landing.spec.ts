@@ -86,3 +86,16 @@ test("health endpoint returns a non-sensitive response", async ({ request }) => 
   expect(body).toMatchObject({ status: "ok" });
   expect(JSON.stringify(body)).not.toContain("gitSha");
 });
+
+test("the featured plan action clears the evidence disclosure", async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/goals/featured/weight-goal");
+    const button = await page.getByRole("link", { name: "Use this plan" }).boundingBox();
+    const evidence = await page.getByText("Evidence behind this plan").boundingBox();
+    expect(button).toBeTruthy();
+    expect(evidence).toBeTruthy();
+    if (button && evidence)
+      expect(evidence.y - button.y - button.height).toBeGreaterThanOrEqual(12);
+  }
+});
