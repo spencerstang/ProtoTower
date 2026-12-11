@@ -454,6 +454,12 @@ test("two library and two custom protocols retain personalizations and measureme
   await expect(rating).toHaveAccessibleDescription("1–5 · Choose a whole number from 1 to 5.");
   const percent = page.getByRole("spinbutton", { name: "Planned sessions done", exact: true });
   await expect(percent).toHaveAccessibleDescription("0–100%");
+  await percent.fill("101");
+  await expect(percent).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText("Enter a whole percentage from 0 to 100.")).toBeVisible();
+  await page.getByRole("button", { name: "75%", exact: true }).click();
+  await percent.press("ArrowDown");
+  await expect(percent).toHaveValue("65");
   await percent.fill("75");
   await page.getByRole("button", { name: "Save check-in", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Check-in saved.", exact: true })).toBeVisible();
