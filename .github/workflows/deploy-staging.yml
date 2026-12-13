@@ -23,14 +23,14 @@ jobs:
     timeout-minutes: 20
     environment: staging
     steps:
-      - uses: actions/checkout@v6
-      - uses: supabase/setup-cli@v2
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
         with:
-          version: 2.109.1
-      - uses: actions/setup-node@v6
+          version: 2.120.0
+      - uses: actions/setup-node@v7
         with:
           node-version: 22.16.0
-      - name: Apply committed migrations and synthetic catalog seed
+      - name: Apply committed staging migrations
         run: node scripts/deploy-staging-database.mjs
         env:
           SUPABASE_PROJECT_ID: "${{ secrets.SUPABASE_PROJECT_ID }}"
@@ -52,12 +52,12 @@ jobs:
     timeout-minutes: 20
     environment: staging
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
         with:
           version: 11.17.0
           run_install: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22.16.0
       - name: Install dependencies
@@ -147,12 +147,12 @@ jobs:
             pnpm --filter @protostack/web exec wrangler secret put \
               SUPABASE_ANON_KEY --env staging
       - name: Deploy staging Worker
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
           accountId: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
           workingDirectory: apps/web
-          wranglerVersion: "4.148.0"
+          wranglerVersion: "4.149.0"
           command: deploy --env staging
       - name: Verify staging endpoints
         shell: bash
@@ -219,6 +219,12 @@ jobs:
             (build) => build.gitSha === process.env.EXPECTED_GIT_SHA,
           );
           await fetchTextWithRetry(
+            "/goals/save-ten-dollars-this-week",
+            (body) =>
+              body.includes("Name the expense in your reminder") &&
+              body.includes("Keep your reminder general"),
+          );
+          await fetchTextWithRetry(
             "/protocols",
             (body) =>
               body.includes("Andrew Huberman: Daily sleep-wake blueprint") &&
@@ -235,7 +241,7 @@ jobs:
             (body) =>
               body.includes("Andrew Huberman: Daily sleep-wake blueprint") &&
               body.includes("Get outdoor morning light") &&
-              body.includes("General educational wellness information"),
+              body.includes("General educational information"),
           );
           console.log(
             "Staging health, protected build diagnostics, and public catalog verified.",

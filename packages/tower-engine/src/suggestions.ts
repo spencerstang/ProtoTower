@@ -29,6 +29,7 @@ const topics: readonly [RegExp, TowerCategory, string, readonly string[]][] = [
     exercise,
   ],
   [/\b(remember|recall|learn)\b.*\bnames?\b/i, "skills", "remember-new-names", []],
+  [/\b(save money|save \$\d+|savings)\b/i, "money", "save-ten-dollars-this-week", []],
   [/\b(dog|puppy)\b/i, "skills", "", []],
   [/\b(bike|bicycle|cycling)\b/i, "skills", "learn-to-ride-a-bike", []],
   [/\b(friends?|friendship)\b/i, "relationships", "reach-out-to-an-old-friend", []],

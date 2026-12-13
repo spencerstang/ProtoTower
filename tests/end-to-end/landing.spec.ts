@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("a new visitor picks a goal and sees the plan before sign-in", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("link", { name: "Service health" })).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "What would you like to improve?",
   );
@@ -22,6 +23,7 @@ test("a new visitor picks a goal and sees the plan before sign-in", async ({ pag
 test("mobile visitors can enter a custom goal and browse all goals", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
+  await expect(page.getByRole("link", { name: "Service health" })).toHaveCount(0);
   await page.locator("summary").filter({ hasText: "Create my own goal" }).click();
   await expect(page.getByLabel("What’s your goal?")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -49,7 +51,9 @@ test("privacy and deletion routes disclose the open-beta data lifecycle", async 
 test("catalog lists only the latest synthetic published protocols", async ({ page }) => {
   await page.goto("/protocols");
 
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("first blocks");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Choose protocols for your goal.",
+  );
   await expect(page.getByRole("article")).toHaveCount(3);
   await expect(page.getByText("Morning outdoor cue")).toBeVisible();
   await expect(page.getByText("Version 2")).toBeVisible();
@@ -65,7 +69,7 @@ test("catalog navigation opens an immutable protocol detail", async ({ page }) =
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Morning outdoor cue");
   await expect(page.getByText("Published building block · Version 2")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Cautions" })).toBeVisible();
-  await expect(page.getByText("General educational wellness information")).toBeVisible();
+  await expect(page.getByText("General educational information")).toBeVisible();
 });
 
 test("catalog distinguishes unavailable and not-found records", async ({ page }) => {

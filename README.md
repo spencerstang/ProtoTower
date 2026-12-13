@@ -11,8 +11,7 @@ stacking protocols increases benefit. Preserve the full
 [learning framework](docs/product/learning-framework.md) in future work.
 Its long-term scope spans Health & Fitness, Relationships, Financial Well-Being,
 and Mental Optimization.
-The current beta begins with wellness-oriented educational content, but shared
-product and domain models must preserve a credible path to every major life domain.
+The [savings comparison](https://prototower.ai/goals/save-ten-dollars-this-week) tests two reminder wordings for the same seven-day goal. Its outcome is self-reported.
 ProtoTower is also intended for direct, user-authorized operation by personal AI
 agents, so shared workflows must preserve stable command, event, provenance, and
 audit boundaries even while agent access remains disabled in the current beta. The

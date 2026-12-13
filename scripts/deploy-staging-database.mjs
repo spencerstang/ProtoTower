@@ -21,10 +21,10 @@ function mask(value) {
 mask(databaseUrl.password);
 mask(databaseUrl.href);
 
-console.log("Applying committed migrations and catalog seed to verified staging.");
+console.log("Applying committed migrations to verified staging.");
 const result = spawnSync(
   "supabase",
-  ["db", "push", "--db-url", databaseUrl.href, "--include-all", "--include-seed", "--yes"],
+  ["db", "push", "--db-url", databaseUrl.href, "--include-all", "--yes"],
   { stdio: "inherit" },
 );
 if (result.error) {

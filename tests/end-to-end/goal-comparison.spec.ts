@@ -19,3 +19,15 @@ test("a member tries a sourced tower and contributes one follow-up", async ({ pa
       .filter({ has: page.getByRole("heading", { name: "Warm up by messaging friends" }) }),
   ).toContainText("1 started · 1 reported · 1 met");
 });
+
+test("the two savings plans share one seven-day outcome", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Set aside \$10 for a future expense this week/ }).click();
+  await expect(page).toHaveURL(/\/goals\/save-ten-dollars-this-week$/);
+  await expect(page.getByText("Start with an empty envelope", { exact: true })).toBeVisible();
+  await expect(page.getByText("At the end of day 7", { exact: true })).toBeVisible();
+  await expect(page.locator("article h2")).toHaveText([
+    "Name the expense in your reminder",
+    "Keep your reminder general",
+  ]);
+});
