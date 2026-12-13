@@ -51,7 +51,9 @@ test("privacy and deletion routes disclose the open-beta data lifecycle", async 
 test("catalog lists only the latest synthetic published protocols", async ({ page }) => {
   await page.goto("/protocols");
 
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("first blocks");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Choose protocols for your goal.",
+  );
   await expect(page.getByRole("article")).toHaveCount(3);
   await expect(page.getByText("Morning outdoor cue")).toBeVisible();
   await expect(page.getByText("Version 2")).toBeVisible();
