@@ -288,3 +288,4 @@ export const towerEngineStatus = "authenticated-goal-towers" as const;
 
 export * from "./publication";
 export { comparisonGoals, comparisonAttempt, protocolFeedback } from "./comparisons";
+export { suggestedProtocolSlugs } from "./suggestions";

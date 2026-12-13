@@ -4,6 +4,7 @@ import { LibraryBlockNoteForm } from "@/components/library-block-note-form";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { StarterTowerPanel } from "@/components/starter-tower-panel";
 import { TowerProductPanel, type TowerCheckInView } from "@/components/tower-product-panel";
+import { getComparisons } from "@/lib/comparisons";
 import { loadStarterSurface } from "@/lib/starter-surface";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { signInPath } from "@/lib/auth-return";
@@ -22,7 +23,12 @@ import {
   type PracticeCheckIn,
   type PracticeQueryResult,
 } from "@protostack/tracking-engine";
-import { maximumItemsPerTower, protocolStack, towerIdSchema } from "@protostack/tower-engine";
+import {
+  maximumItemsPerTower,
+  protocolStack,
+  suggestedProtocolSlugs,
+  towerIdSchema,
+} from "@protostack/tower-engine";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -154,28 +160,24 @@ export default async function TowerDetailPage(props: {
     starter && starterClient ? await loadStarterSurface(starterClient, tower, protocols) : null;
   const exactProtocol = (protocolId: string, version: number) =>
     protocols.find((protocol) => protocol.id === protocolId && protocol.version === version);
+  const goals = starter || !protocols.length ? [] : await getComparisons();
+  const suggestions = suggestedProtocolSlugs(tower, goals ?? []);
+  const usedSources = new Set<string>(tower.items.map((item) => item.protocolId));
+  for (const protocol of tower.protocols) {
+    if (protocol.sourceProtocolId) usedSources.add(protocol.sourceProtocolId);
+  }
   const availableProtocols = protocols.filter(
-    (protocol) => !tower.items.some((item) => item.protocolId === protocol.id),
+    (protocol) => suggestions.has(protocol.slug) && !usedSources.has(protocol.id),
   );
   const setupReady =
     tower.protocols.length > 0 && tower.metrics.some((metric) => metric.kind === "final");
   const outcomesEnabled = isFeatureEnabled("outcomes");
-  const usedSources = new Set(
-    tower.protocols.flatMap((protocol) =>
-      protocol.sourceProtocolId ? [protocol.sourceProtocolId] : [],
-    ),
-  );
-  const starters =
-    catalog.status === "available"
-      ? protocols
-          .filter((protocol) => !usedSources.has(protocol.id))
-          .map((protocol) => ({
-            id: protocol.id,
-            version: protocol.version,
-            title: protocol.title,
-            howTo: clipPlainLine(protocol.summary),
-          }))
-      : [];
+  const starters = availableProtocols.map((protocol) => ({
+    id: protocol.id,
+    version: protocol.version,
+    title: protocol.title,
+    howTo: clipPlainLine(protocol.summary),
+  }));
   const today = utcCalendarDate(new Date());
   const period = currentTowerPeriod({
     cadence: tower.cadence,
@@ -479,7 +481,7 @@ export default async function TowerDetailPage(props: {
             ) : null}
 
             <section className="tower-catalog" aria-labelledby="tower-catalog-heading">
-              <p className="eyebrow">Published catalog</p>
+              <p className="eyebrow">For this goal</p>
               <h2 id="tower-catalog-heading">Add a protocol block</h2>
               {catalog.status === "unavailable" ? (
                 <div className="state-card" role="status">
@@ -487,7 +489,7 @@ export default async function TowerDetailPage(props: {
                   <p>Your saved tower has not changed.</p>
                 </div>
               ) : availableProtocols.length === 0 ? (
-                <p>Every current protocol is already in this tower.</p>
+                <p>No additional library protocols match this goal.</p>
               ) : (
                 <ul className="add-protocol-list">
                   {availableProtocols.map((protocol) => (

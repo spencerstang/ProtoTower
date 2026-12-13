@@ -66,9 +66,15 @@ test("scanner-safe sign-in persists isolated goal-specific towers", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sleep better");
   const alphaTowerPath = new URL(page.url()).pathname;
 
-  await page.getByRole("button", { name: "Add to Sleep better" }).first().click();
+  const choices = page.locator(".add-protocol-list > li");
+  await expect(choices.filter({ hasText: "Desk movement breaks" })).toHaveCount(0);
+  await expect(choices.filter({ hasText: "Weekly meal and activity coaching" })).toHaveCount(0);
+  const firstSleep = "Andrew Huberman: Daily sleep-wake blueprint";
+  const secondSleep = "Bryan Johnson: Pre-sleep resting-heart-rate routine";
+  await choices.filter({ hasText: firstSleep }).getByRole("button").click();
   await expect(page.getByText("1 of 20 protocol blocks")).toBeVisible();
-  await page.getByRole("button", { name: "Add to Sleep better" }).first().click();
+  await expect(choices.filter({ hasText: firstSleep })).toHaveCount(0);
+  await choices.filter({ hasText: secondSleep }).getByRole("button").click();
   await expect(page.getByText("2 of 20 protocol blocks")).toBeVisible();
   await page
     .getByRole("button", { name: /Move .* down/u })
@@ -76,19 +82,15 @@ test("scanner-safe sign-in persists isolated goal-specific towers", async ({
     .click();
   await expect(
     page.getByRole("region", { name: "Dated practice blocks" }).getByRole("heading", { level: 3 }),
-  ).toHaveText(["Evening wind-down", "Desk movement breaks"]);
-  let practicedBlock = page
-    .locator(".tower-item-list > li")
-    .filter({ hasText: "Evening wind-down" });
-  await practicedBlock
-    .getByRole("button", { name: "Record Evening wind-down as practiced" })
-    .click();
+  ).toHaveText([secondSleep, firstSleep]);
+  let practicedBlock = page.locator(".tower-item-list > li").filter({ hasText: secondSleep });
+  await practicedBlock.getByRole("button", { name: `Record ${secondSleep} as practiced` }).click();
   await expect(page.getByText("Practice recorded.")).toBeVisible();
   await expect(page.locator(".practice-history-list > li")).toHaveCount(1);
   await page
     .locator(".tower-item-list > li")
-    .filter({ hasText: "Evening wind-down" })
-    .getByRole("button", { name: "Record Evening wind-down as practiced" })
+    .filter({ hasText: secondSleep })
+    .getByRole("button", { name: `Record ${secondSleep} as practiced` })
     .click();
   await expect(page.locator(".practice-history-list > li")).toHaveCount(1);
   await page.reload();
@@ -108,11 +110,11 @@ test("scanner-safe sign-in persists isolated goal-specific towers", async ({
   await page.goto(alphaTowerPath);
   await expect(page.locator(".practice-history-list > li")).toHaveCount(1);
 
-  practicedBlock = page.locator(".tower-item-list > li").filter({ hasText: "Evening wind-down" });
+  practicedBlock = page.locator(".tower-item-list > li").filter({ hasText: secondSleep });
   await practicedBlock.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByText("1 of 20 protocol blocks")).toBeVisible();
   await expect(page.getByText("Removed from current tower")).toBeVisible();
-  await page.getByRole("button", { name: /Undo Evening wind-down practice on/u }).click();
+  await page.getByRole("button", { name: `Undo ${secondSleep} practice on` }).click();
   await expect(page.getByText("Practice record removed.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "No recent practice recorded" })).toBeVisible();
 
@@ -128,7 +130,7 @@ test("scanner-safe sign-in persists isolated goal-specific towers", async ({
   await stalePage.close();
   await page.reload();
   await expect(page.getByText("1 of 20 protocol blocks")).toBeVisible();
-  await page.getByRole("button", { name: "Record Desk movement breaks as practiced" }).click();
+  await page.getByRole("button", { name: `Record ${firstSleep} as practiced` }).click();
   await expect(page.locator(".practice-history-list > li")).toHaveCount(1);
 
   await page.goto("/towers/new");
