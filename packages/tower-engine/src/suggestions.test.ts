@@ -45,3 +45,22 @@ test("only fall back to a known group", () => {
     "balance",
   ]);
 });
+
+test("custom savings titles select the money comparison without matching time savings", () => {
+  const savings = {
+    slug: "save-ten-dollars-this-week",
+    title: "Set aside $10",
+    category: "money",
+    shared: { slug: "envelope", title: "Empty envelope" },
+    arms: [{ slug: "remind", title: "Reminder" }],
+  } as const;
+  const catalog = [...goals, savings];
+  expect([...suggestedProtocolSlugs({ title: "Save $10", category: null }, catalog)]).toEqual([
+    "envelope",
+    "remind",
+  ]);
+  expect(suggestedProtocolSlugs({ title: "Save 10 minutes", category: null }, catalog).size).toBe(
+    0,
+  );
+  expect(suggestedProtocolSlugs({ title: "Save money", category: "health" }, catalog).size).toBe(0);
+});

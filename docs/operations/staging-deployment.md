@@ -37,14 +37,13 @@ Never copy any values into documentation, logs, issues, or chat.
 ## Deployment
 
 Run **Deploy Staging** from GitHub Actions. Leave `deploy_database` enabled unless
-intentionally deploying web-only changes after confirming migrations and synthetic
-catalog seeds are already current.
+intentionally deploying web-only changes after confirming migrations are current. Synthetic fixtures are for local tests only.
 
 The workflow:
 
 1. repeats the full repository verification gate;
 2. links the dedicated staging project;
-3. runs `supabase db push --include-all --include-seed`;
+3. runs `supabase db push --include-all`;
 4. builds the dynamic catalog routes;
 5. uploads the diagnostics token plus catalog URL and anonymous key to the staging
    Worker;

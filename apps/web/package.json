@@ -40,6 +40,6 @@
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "1.20.12",
-    "wrangler": "4.148.0"
+    "wrangler": "4.149.0"
   }
 }
