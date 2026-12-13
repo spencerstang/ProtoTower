@@ -144,6 +144,7 @@ export function assertPracticeDateWithinWindow(practiceDate: PracticeDate, refer
 }
 
 export {
+  CheckInFieldError,
   currentTowerPeriod,
   nextSpecifiedDate,
   parseTowerCheckInSubmission,

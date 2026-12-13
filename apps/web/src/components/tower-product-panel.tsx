@@ -3,6 +3,7 @@ import {
   metricPresets,
   metricScale,
   metricGuidance,
+  isWholeValueEstimate,
   metricReadingLine,
   parseMetricSubmission,
   type MetricReading,
@@ -21,7 +22,6 @@ import {
   addCustomTowerProtocol,
   addPresetMetric,
   addStarterTowerProtocol,
-  recordTowerCheckIn,
   removeTowerMetric,
   renameTowerMetric,
   removeTowerProtocol,
@@ -30,6 +30,8 @@ import {
   saveTowerRhythm,
 } from "@/app/towers/product-actions";
 import type { SetupStarter } from "./tower-setup-form";
+
+import { CheckInForm, PercentInput } from "./check-in-form";
 
 const customShapes = [
   ["ongoing:number", "Number · optional"],
@@ -127,7 +129,7 @@ export function TowerProductPanel(props: {
           </div>
         ) : null}
         {props.checkIn.status === "open" ? (
-          <form action={recordTowerCheckIn} className="stacked-form check-in-form">
+          <CheckInForm>
             <input type="hidden" name="towerId" value={tower.id} />
             {tower.metrics.some(
               (metric) => metric.shape === "number" || metric.shape === "text",
@@ -185,10 +187,7 @@ export function TowerProductPanel(props: {
                 ))}
               </ul>
             </details>
-            <button className="primary-action" type="submit">
-              Save check-in
-            </button>
-          </form>
+          </CheckInForm>
         ) : null}
       </section>
 
@@ -540,7 +539,8 @@ function MetricFields(props: {
 }) {
   const { metric, saved } = props;
   const skipped = saved?.skipped === true;
-  const scale = metricScale(metric.shape, metric.unit);
+  const wholeAmount = isWholeValueEstimate(metric);
+  const scale = wholeAmount ? "Whole amount" : metricScale(metric.shape, metric.unit);
   const scaleId = `metric-scale-${metric.id}`;
   const guidance =
     metricGuidance(metric.presetKey) ??
@@ -566,8 +566,7 @@ function MetricFields(props: {
       metric.shape === "rating" ||
       metric.shape === "scale_1_5" ||
       metric.shape === "count" ||
-      metric.shape === "hours" ||
-      metric.shape === "percent" ? (
+      metric.shape === "hours" ? (
         <input
           name={`numeric.${metric.id}`}
           type={metric.shape === "number" ? "text" : "number"}
@@ -579,6 +578,15 @@ function MetricFields(props: {
           {...(metric.shape === "number" ? { maxLength: 30 } : numberBounds(metric.shape))}
         />
       ) : null}
+      {metric.shape === "percent" && (
+        <PercentInput
+          id={`reading-${metric.id}`}
+          name={`numeric.${metric.id}`}
+          required={metric.kind === "final"}
+          saved={skipped ? "" : (saved?.numericValue ?? "")}
+          hint={scaleId}
+        />
+      )}
       {metric.shape === "blood_pressure" ? (
         <>
           <label htmlFor={`systolic-${metric.id}`}>{metric.label} — systolic</label>
@@ -611,7 +619,10 @@ function MetricFields(props: {
           required={metric.kind === "final"}
           id={`reading-${metric.id}`}
           aria-describedby={scale ? scaleId : undefined}
-          maxLength={280}
+          type={wholeAmount ? "number" : "text"}
+          {...(wholeAmount
+            ? { min: "0", max: "9999999999999999", step: 1, inputMode: "numeric" as const }
+            : { maxLength: 280 })}
           defaultValue={skipped ? "" : (saved?.textValue ?? "")}
         />
       ) : null}
@@ -626,7 +637,7 @@ function MetricFields(props: {
               defaultChecked={saved?.completion === "complete"}
               required
             />
-            {metric.label}: Complete
+            Complete
           </label>
           <label>
             <input
@@ -635,15 +646,9 @@ function MetricFields(props: {
               value="incomplete"
               defaultChecked={saved?.completion === "incomplete"}
             />
-            {metric.label}: Incomplete
+            Incomplete
           </label>
         </fieldset>
-      ) : null}
-      {metric.kind !== "final" ? (
-        <label>
-          <input type="checkbox" name={`skip.${metric.id}`} value="yes" defaultChecked={skipped} />
-          Skip {metric.label}
-        </label>
       ) : null}
     </div>
   );

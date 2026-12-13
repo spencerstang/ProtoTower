@@ -204,6 +204,12 @@ export type MetricSubmission = Readonly<{
   completion: string | null;
 }>;
 
+// Older custom value estimates were configured as text. Keep their existing
+// response channel so previously saved observations remain readable.
+export function isWholeValueEstimate(metric: { shape: MetricShape; label?: string }): boolean {
+  return metric.shape === "text" && /^value estimate(?:$|\s)/iu.test(metric.label?.trim() ?? "");
+}
+
 function decimalNumber(
   input: string | null,
   maximumDecimals: number,

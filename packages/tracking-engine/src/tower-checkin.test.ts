@@ -157,3 +157,37 @@ describe("tower check-in submission", () => {
     ).toThrow();
   });
 });
+
+describe("value estimates on existing towers", () => {
+  const metric = {
+    id: "estimate",
+    kind: "ongoing",
+    shape: "text",
+    label: "Value estimate",
+  } as const;
+  function submit(text: string | null) {
+    return parseTowerCheckInSubmission(
+      [metric],
+      [
+        {
+          metricId: metric.id,
+          skipped: text === null,
+          numeric: null,
+          secondary: null,
+          completion: null,
+          text,
+        },
+      ],
+      [],
+      [],
+    ).responses[0];
+  }
+  it("preserves zero, large whole amounts and blank estimates", () => {
+    expect(submit("0")?.textValue).toBe("0");
+    expect(submit("12345678")?.textValue).toBe("12345678");
+    expect(submit(null)?.skipped).toBe(true);
+  });
+  it.each(["unknown", "1.5", "-1"])("identifies the estimate field on invalid input", (value) => {
+    expect(() => submit(value)).toThrow("Enter a nonnegative whole amount");
+  });
+});

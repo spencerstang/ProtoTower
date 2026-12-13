@@ -1,5 +1,6 @@
 import {
   calmCheckInSummary,
+  isWholeValueEstimate,
   metricReadingLine,
   parseMetricSubmission,
   readingPayload,
@@ -114,6 +115,15 @@ export type TowerCheckInResponse = Readonly<{
   completion: "complete" | "incomplete" | null;
 }>;
 
+export class CheckInFieldError extends Error {
+  constructor(
+    readonly metricId: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 export function parseTowerCheckInSubmission(
   metrics: readonly TowerCheckInMetric[],
   submissions: readonly {
@@ -142,7 +152,29 @@ export function parseTowerCheckInSubmission(
     const metric = metrics.find((item) => item.id === submission.metricId);
     if (!metric || metricIds.has(metric.id)) throw new Error("Check-in metric is invalid.");
     metricIds.add(metric.id);
-    const reading = parseMetricSubmission(metric, submission);
+    if (
+      isWholeValueEstimate(metric) &&
+      !submission.skipped &&
+      !/^(?:0|[1-9]\d{0,15})$/u.test(submission.text ?? "")
+    ) {
+      throw new CheckInFieldError(
+        metric.id,
+        "Enter a nonnegative whole amount of up to 16 digits.",
+      );
+    }
+    let reading: MetricReading;
+    try {
+      reading = parseMetricSubmission(metric, submission);
+    } catch {
+      throw new CheckInFieldError(
+        metric.id,
+        metric.shape === "percent"
+          ? "Enter a whole percentage from 0 to 100."
+          : metric.shape === "blood_pressure"
+            ? "Enter both readings. Systolic must be higher than diastolic."
+            : "Check the required format and enter the measurement again.",
+      );
+    }
     const payload = readingPayload(reading);
     responses.push({ metricId: metric.id, ...payload });
     readings.push({ metricId: metric.id, label: metric.label, reading });

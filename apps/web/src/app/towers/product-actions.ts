@@ -22,6 +22,7 @@ import {
   type TowerId,
 } from "@protostack/tower-engine";
 import {
+  CheckInFieldError,
   currentTowerPeriod,
   parseTowerCheckInSubmission,
   utcCalendarDate,
@@ -341,7 +342,9 @@ export async function saveTowerRhythm(formData: FormData): Promise<never> {
   );
 }
 
-export async function recordTowerCheckIn(formData: FormData): Promise<never> {
+export async function recordTowerCheckIn(
+  formData: FormData,
+): Promise<{ message: string; field?: string }> {
   const tower = await ownedTower(formString(formData, "towerId"));
   if (!isFeatureEnabled("outcomes") || !isFeatureEnabled("protocolTracking")) {
     redirect(`/towers/${tower.id}?error=checkin-unavailable`);
@@ -361,7 +364,10 @@ export async function recordTowerCheckIn(formData: FormData): Promise<never> {
     measurementDate.data < "1970-01-01" ||
     measurementDate.data > today
   )
-    redirect(`/towers/${tower.id}?error=checkin-invalid`);
+    return {
+      field: "measuredOn",
+      message: "Choose a measurement date between January 1, 1970 and today.",
+    };
   const metrics: TowerCheckInMetric[] = tower.metrics.map((metric) => ({
     id: metric.id,
     kind: metric.kind,
@@ -376,8 +382,23 @@ export async function recordTowerCheckIn(formData: FormData): Promise<never> {
       formStrings(formData, "ran"),
       tower.protocols.map((protocol) => protocol.id),
     );
-  } catch {
-    redirect(`/towers/${tower.id}?error=checkin-invalid`);
+  } catch (error) {
+    if (error instanceof CheckInFieldError) {
+      const metric = metrics.find((item) => item.id === error.metricId);
+      if (metric) {
+        const prefix =
+          metric.shape === "text" || metric.shape === "qualitative"
+            ? "text"
+            : metric.shape === "complete_incomplete"
+              ? "completion"
+              : "numeric";
+        return { field: prefix + "." + metric.id, message: metric.label + " — " + error.message };
+      }
+    }
+    return {
+      message:
+        "The selected measurements or protocols do not match this tower. Review the current setup.",
+    };
   }
   const result = await (
     await createServerTowerCheckInRepository()
@@ -395,7 +416,11 @@ export async function recordTowerCheckIn(formData: FormData): Promise<never> {
   if (result.status === "rejected" && result.reason === "not_found") {
     redirect("/towers?error=not-found");
   }
-  if (result.status === "rejected") redirect(`/towers/${tower.id}?error=checkin-invalid`);
+  if (result.status === "rejected")
+    return {
+      message:
+        "Your entries passed the form checks, but the database declined this check-in. Your entries are still here.",
+    };
   redirect(`/towers/${tower.id}?error=checkin-unavailable`);
 }
 
