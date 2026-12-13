@@ -23,8 +23,8 @@ test("private practice history stays within the route budget and narrow viewport
   request,
 }) => {
   await requestAndConfirm(page, request, "practice-performance@example.test");
-  await submitDetailedTower(page, "Synthetic performance practice");
-  await page.getByRole("button", { name: "Add to Synthetic performance practice" }).first().click();
+  await submitDetailedTower(page, "Sleep better");
+  await page.getByRole("button", { name: "Add to Sleep better" }).first().click();
   await page.getByRole("button", { name: /Record .* as practiced/u }).click();
   const towerPath = new URL(page.url()).pathname;
 

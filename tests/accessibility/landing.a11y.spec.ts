@@ -59,8 +59,8 @@ test("private practice can be recorded and undone by keyboard without serious vi
   request,
 }) => {
   await requestAndConfirm(page, request, "practice-a11y@example.test");
-  await submitDetailedTower(page, "Synthetic accessible practice");
-  await page.getByRole("button", { name: "Add to Synthetic accessible practice" }).first().click();
+  await submitDetailedTower(page, "Sleep better");
+  await page.getByRole("button", { name: "Add to Sleep better" }).first().click();
 
   const date = page.getByLabel("Practice date");
   await expect(date).toBeVisible();
