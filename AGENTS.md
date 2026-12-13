@@ -56,3 +56,10 @@ These rules are authoritative for every future AI coding session in this reposit
 ## Product context
 
 Read `docs/product/learning-framework.md` before product, schema, analytics, ranking, or agent-workflow changes. Its core objective is learning goal–protocol–outcome patterns: prioritize observed all-success/all-failure signals with visible sample sizes and uncertainty, compare absolute and relative protocol success for the same goal, then evaluate whether protocol stacks add benefit. Preserve the distinction between product objectives and features that have actually shipped.
+
+## Default delivery for ProtoTower implementation requests
+
+- Unless the owner specifies a smaller scope, carry requested changes through testing, pull request, merge, staging, production and live verification. Questions, reviews and planning alone do not trigger releases.
+- Check access and relevant approvals early. Group foreseeable decisions and request narrowly scoped reusable permissions where supported. Honor platform reviews, branch protection and environment gates.
+- Verify the tested revision, check for unrelated changes, and confirm staging before deploying the same revision to production. Skip database deployment for code-only changes. Report the verified revision and any outstanding checks.
+- Retry recoverable failures after checking whether the previous action succeeded. Continue independent work when blocked. Pause for destructive database work, new costs, credential changes, other consequential decisions outside the request, or required human approvals.
