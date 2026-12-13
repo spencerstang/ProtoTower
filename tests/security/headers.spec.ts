@@ -120,8 +120,8 @@ test("authenticated practice responses are private and cannot replay into an ano
   request,
 }) => {
   await requestAndConfirm(page, request, "practice-security@example.test");
-  await submitDetailedTower(page, "Synthetic private cache check");
-  await page.getByRole("button", { name: "Add to Synthetic private cache check" }).first().click();
+  await submitDetailedTower(page, "Sleep better");
+  await page.getByRole("button", { name: "Add to Sleep better" }).first().click();
   await page.getByRole("button", { name: /Record .* as practiced/u }).click();
   const towerPath = new URL(page.url()).pathname;
   const privateDate = await page.locator(".practice-history-list time").getAttribute("datetime");

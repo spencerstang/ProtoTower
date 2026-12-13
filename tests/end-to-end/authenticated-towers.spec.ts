@@ -68,9 +68,9 @@ test("scanner-safe sign-in persists isolated goal-specific towers", async ({
 
   const choices = page.locator(".add-protocol-list > li");
   await expect(choices.filter({ hasText: "Desk movement breaks" })).toHaveCount(0);
-  await expect(choices.filter({ hasText: "Weekly meal and activity coaching" })).toHaveCount(0);
-  const firstSleep = "Andrew Huberman: Daily sleep-wake blueprint";
-  const secondSleep = "Bryan Johnson: Pre-sleep resting-heart-rate routine";
+  await expect(choices).toHaveCount(2);
+  const firstSleep = "Morning outdoor cue";
+  const secondSleep = "Evening wind-down";
   await choices.filter({ hasText: firstSleep }).getByRole("button").click();
   await expect(page.getByText("1 of 20 protocol blocks")).toBeVisible();
   await expect(choices.filter({ hasText: firstSleep })).toHaveCount(0);

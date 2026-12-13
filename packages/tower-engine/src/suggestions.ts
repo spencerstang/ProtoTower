@@ -9,8 +9,13 @@ type Goal = Readonly<{
   arms: readonly Block[];
 }>;
 
-const sleep = ["huberman-daily-sleep-wake-blueprint", "johnson-pre-sleep-rhr-routine"];
-const exercise = ["attia-centenarian-decathlon"];
+const sleep = [
+  "huberman-daily-sleep-wake-blueprint",
+  "johnson-pre-sleep-rhr-routine",
+  "evening-wind-down",
+  "morning-light-routine",
+];
+const exercise = ["attia-centenarian-decathlon", "desk-movement-breaks"];
 const heat = ["patrick-sauna-heat-exposure"];
 
 const topics: readonly [RegExp, TowerCategory, string, readonly string[]][] = [

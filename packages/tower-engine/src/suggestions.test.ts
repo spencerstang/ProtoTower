@@ -31,6 +31,8 @@ test("a group limits suggestions even when the title conflicts", () => {
   expect([...suggestedProtocolSlugs({ title, category: "health" }, goals)]).toEqual([
     "huberman-daily-sleep-wake-blueprint",
     "johnson-pre-sleep-rhr-routine",
+    "evening-wind-down",
+    "morning-light-routine",
   ]);
 });
 
