@@ -71,3 +71,7 @@ acceptance.
 A human must still inspect the deployed public and private layouts. Record the
 accepted commit, deployment URL, workflow run, exact results, and rollback review in
 `docs/releases/milestone-4-validation.md`.
+
+## Database certificate errors
+
+The staging migration fetches the public [Supabase root CA](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt) over HTTPS, validates it, and passes it to the database client. Hostname verification stays enabled. If verification fails, check the official CA location and expiry and the staging pooler hostname. Stop before production and retry staging after correcting the cause.
