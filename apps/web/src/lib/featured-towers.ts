@@ -7,8 +7,88 @@ export type FeaturedSetup = Readonly<{
   title: string;
   outcome: string;
   protocols: readonly Readonly<{ title: string; howTo: string }>[];
+  numeric?: Readonly<{ label: string; unit: string }> | undefined;
   measures: Readonly<Partial<Record<MetricPresetKey, string>>>;
 }>;
+
+const medication = {
+  title: "Track my prescribed peptide medicine",
+  howTo:
+    "Log the medicine already prescribed for this goal, missed doses and side effects. Keep treatment decisions with your clinician.",
+};
+const meals = {
+  title: "Follow my meal plan",
+  howTo: "Compare meals with your agreed plan and note which days you followed it.",
+};
+const movement = {
+  title: "Follow my activity plan",
+  howTo: "Schedule activity from your care plan and log the minutes you complete.",
+};
+const notes = { note: "Adherence, side effects and other changes" };
+const definitions = [
+  {
+    slug: "weight-range",
+    goal: "Reach and maintain my target weight",
+    cadence: "weekly",
+    common: meals,
+    alternative: movement,
+    outcome:
+      "Set a target range and review date. Record baseline and weekly average weight in the same unit. Count weeks in range.",
+    measures: {
+      ...notes,
+      weight: "Weekly average weight (same unit each week)",
+      feeling: "Hunger (1 = none, 5 = very strong)",
+      "goal-complete": "In my target weight range",
+    },
+    numeric: undefined,
+  },
+  {
+    slug: "blood-sugar",
+    goal: "Improve blood sugar control with type 2 diabetes",
+    cadence: "monthly",
+    common: movement,
+    alternative: meals,
+    outcome:
+      "Record baseline and new lab HbA1c values with collection dates. Compare the change in percentage points at your next review.",
+    measures: { ...notes, "goal-complete": "Met my agreed HbA1c target" },
+    numeric: { label: "Lab HbA1c", unit: "%" },
+  },
+  {
+    slug: "sleep-apnea",
+    goal: "Reduce obstructive sleep apnea severity",
+    cadence: "monthly",
+    common: {
+      title: "Follow my sleep apnea care plan",
+      howTo:
+        "Log nights you followed your care plan, including positive airway pressure (PAP) use when prescribed.",
+    },
+    alternative: movement,
+    outcome:
+      "Record AHI from comparable sleep studies with dates and PAP status. Compare with baseline only under similar conditions.",
+    measures: {
+      ...notes,
+      feeling: "Daytime sleepiness (1 = alert, 5 = very sleepy)",
+      "goal-complete": "Met my agreed AHI target",
+    },
+    numeric: { label: "Apnea-hypopnea index (AHI)", unit: "events/hour" },
+  },
+] as const;
+
+export const healthGoals = definitions.map(
+  ({ slug, goal, cadence, common, alternative, outcome, measures, numeric }) => ({
+    goal,
+    towers: [medication, alternative].map((second, index) => ({
+      slug: slug + (index === 0 ? "-medicine" : "-routine"),
+      title: goal + " · " + (index === 0 ? "Medicine" : "Routine"),
+      category: "health" as const,
+      cadence,
+      protocols: [common, second],
+      outcome,
+      measures,
+      numeric,
+    })),
+  }),
+);
 
 export const featuredTowers = [
   {
@@ -98,6 +178,8 @@ export const featuredTowers = [
   href: string;
 })[];
 
-export function featuredSetupPath(slug: (typeof featuredTowers)[number]["slug"]): string {
+export const setupTowers = [...featuredTowers, ...healthGoals.flatMap((group) => group.towers)];
+
+export function featuredSetupPath(slug: string): string {
   return `/towers/new/detailed?featured=${slug}`;
 }
