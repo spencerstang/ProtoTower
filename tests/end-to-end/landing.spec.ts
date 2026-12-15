@@ -103,3 +103,17 @@ test("the featured plan action clears the evidence disclosure", async ({ page })
       expect(evidence.y - button.y - button.height).toBeGreaterThanOrEqual(12);
   }
 });
+
+test("visitors can read the charter from the footer on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Our Approach" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How we learn what works");
+  await expect(page.getByRole("table")).toHaveCount(2);
+  await page.getByRole("link", { name: "Future experiments" }).click();
+  await expect(page).toHaveURL(/our-approach#experiments$/u);
+  await expect(
+    page.getByText("Those experiments are a future goal.", { exact: false }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
