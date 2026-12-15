@@ -68,7 +68,8 @@ export function SiteFooter(): ReactNode {
         <span>ProtoTower</span>
         <span>Goal towers · Versioned educational protocols</span>
       </div>
-      <nav className="footer-links" aria-label="Privacy information">
+      <nav className="footer-links" aria-label="Site information">
+        <Link href="/our-approach">Our Approach</Link>
         <Link href="/privacy">Privacy</Link>
       </nav>
     </footer>

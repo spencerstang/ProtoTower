@@ -113,3 +113,5 @@ Towers have one primary group: Health, Relationships, Money, or Skills. Owners c
 ## Health goal pairs
 
 The goals page offers six editable private setups for weight, diabetes and sleep apnea. Each pair shares one protocol and identical measures. Medication tracking is for existing prescriptions only. No new database access, public results or treatment recommendations. Verify each setup after sign-in, including decimal lab fields. Roll back by reverting this release and redeploying. Saved towers remain intact.
+
+The public [Our Approach](apps/web/src/app/our-approach/page.tsx) footer link opens the ProtoTower charter. Its randomized experiments are proposals. The page collects no responses.

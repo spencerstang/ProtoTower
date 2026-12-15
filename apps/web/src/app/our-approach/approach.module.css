@@ -1,0 +1,79 @@
+.charter {
+  width: var(--frame);
+  max-width: 46rem;
+  margin: auto;
+  padding-block: clamp(3rem, 7vw, 6rem);
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+.charter h1 {
+  font-size: clamp(2.7rem, 7vw, 5rem);
+  line-height: 1.03;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  margin: 1rem 0 2rem;
+}
+.charter :is(h2, h3) {
+  line-height: 1.2;
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+  scroll-margin-top: 2rem;
+  margin: 2.4em 0 0.65em;
+}
+.charter h2 {
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+}
+.charter nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--line);
+  margin-bottom: 2rem;
+  font-size: 0.95rem;
+}
+.charter a {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.charter blockquote {
+  margin: 1.6rem 0;
+  padding: 0.5rem 1.35rem;
+  background: var(--soft);
+  border-inline-start: 4px solid var(--accent);
+}
+.charter li + li {
+  margin-block-start: 0.85rem;
+}
+.charter div {
+  overflow-x: auto;
+  margin: 2rem 0;
+}
+.charter table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: normal;
+}
+.charter caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: 0.8rem;
+}
+.charter :is(th, td) {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  padding: 0.75rem 0.6rem;
+}
+.charter thead {
+  background: var(--soft);
+}
+.charter hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-top: 3rem;
+}
