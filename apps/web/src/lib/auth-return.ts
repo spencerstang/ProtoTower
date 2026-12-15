@@ -1,6 +1,6 @@
-import { featuredTowers, featuredSetupPath } from "./featured-towers";
+import { setupTowers, featuredSetupPath } from "./featured-towers";
 
-const featuredPaths = new Set<string>(featuredTowers.map((tower) => featuredSetupPath(tower.slug)));
+const featuredPaths = new Set<string>(setupTowers.map((tower) => featuredSetupPath(tower.slug)));
 
 const protectedPath =
   /^\/(?:account|towers(?:\/new(?:\/detailed)?|\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\/setup)?)?)$/iu;

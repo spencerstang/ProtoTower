@@ -5,7 +5,7 @@ import { getVerifiedPrincipal } from "@/lib/auth";
 import { createServerProtocolCatalogRepository } from "@/lib/protocol-catalog";
 import { clipPlainLine } from "@/lib/tower-setup-form";
 import { isFeatureEnabled } from "@protostack/configuration";
-import { featuredTowers, featuredSetupPath } from "@/lib/featured-towers";
+import { setupTowers, featuredSetupPath } from "@/lib/featured-towers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createConfiguredTower } from "../../product-actions";
@@ -14,7 +14,7 @@ export default async function DetailedTowerPage(props: {
   searchParams: Promise<Readonly<Record<string, string | string[] | undefined>>>;
 }) {
   const searchParams = await props.searchParams;
-  const featured = featuredTowers.find((tower) => tower.slug === searchParams["featured"]);
+  const featured = setupTowers.find((tower) => tower.slug === searchParams["featured"]);
   const single =
     typeof searchParams["protocol"] === "string" &&
     /^[a-z0-9-]{3,80}$/.test(searchParams["protocol"])

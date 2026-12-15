@@ -109,3 +109,7 @@ The proposed Systems Beta Validation scope and gate are in
 The [agent access roadmap](docs/architecture/agent-access-and-group-learning.md) tracks user-facing feature parity. The first account connection supports Tower discovery and measurement additions through the OpenAPI definition served by each deployment at `/assistant-openapi.json`.
 
 Towers have one primary group: Health, Relationships, Money, or Skills. Owners can review and publish a copy in the public directory, then update or withdraw it. Check-ins and private notes stay with the owner.
+
+## Health goal pairs
+
+The goals page offers six editable private setups for weight, diabetes and sleep apnea. Each pair shares one protocol and identical measures. Medication tracking is for existing prescriptions only. No new database access, public results or treatment recommendations. Verify each setup after sign-in, including decimal lab fields. Roll back by reverting this release and redeploying. Saved towers remain intact.

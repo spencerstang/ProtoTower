@@ -83,7 +83,9 @@ export function TowerSetupForm(props: {
   const [selectedPresets, setSelectedPresets] = useState<readonly string[]>(
     Object.keys(props.featured?.measures ?? {}),
   );
-  const [measureSlots, setMeasureSlots] = useState<readonly number[]>([]);
+  const [measureSlots, setMeasureSlots] = useState<readonly number[]>(
+    props.featured?.numeric ? [1] : [],
+  );
   const initialCadence = props.featured?.cadence ?? "weekly";
   const [cadence, setCadence] = useState<TowerCadence>(initialCadence);
   const protocolCount = selectedStarters.length + activeCustomProtocols.length;
@@ -352,6 +354,7 @@ export function TowerSetupForm(props: {
               key={slot}
               index={slot}
               position={index + 1}
+              initial={slot === 1 ? props.featured?.numeric : undefined}
               errors={errors}
               onRemove={() => setMeasureSlots(measureSlots.filter((item) => item !== slot))}
             />
@@ -487,14 +490,15 @@ function PresetChoice(props: {
 }
 
 function CustomMetricSlot(props: {
+  initial: FeaturedSetup["numeric"];
   index: number;
   position: number;
   errors: readonly SetupFieldError[];
   onRemove: () => void;
 }) {
   const suffix = ` ${props.position}`;
-  const [kind, setKind] = useState<MetricKind>("final");
-  const [shape, setShape] = useState("");
+  const [kind, setKind] = useState<MetricKind>(props.initial ? "ongoing" : "final");
+  const [shape, setShape] = useState(props.initial ? "number" : "");
   const errorFor = (name: string) => {
     const field = `custom-metric-${name}-${props.index}`;
     const error = props.errors.find((item) => item.field === field);
@@ -513,6 +517,7 @@ function CustomMetricSlot(props: {
       <input
         id={`custom-metric-name-${props.index}`}
         name={`customMetricLabel${props.index}`}
+        defaultValue={props.initial?.label}
         maxLength={80}
         aria-required="true"
       />
@@ -559,6 +564,7 @@ function CustomMetricSlot(props: {
         <input
           id={`custom-metric-unit-${props.index}`}
           name={`customMetricUnit${props.index}`}
+          defaultValue={props.initial?.unit}
           maxLength={24}
           disabled={shape !== "number"}
         />
