@@ -14,7 +14,7 @@ select entry->>'slug',entry from jsonb_array_elements($catalog$
     "shared": {
       "slug": "set-one-grocery-cart-limit",
       "title": "Set a limit before you shop",
-      "steps": "For adults planning groceries online today, start with an empty cart at your usual store. Write down a realistic dollar limit for the food you need before choosing a plan. Keep it fixed. Take two minutes for your plan, then fill the cart as usual. Check once when all needs are covered. No purchase required."
+      "steps": "Shopping online for groceries today? Start with an empty cart at your usual US store. Set a realistic dollar cap before choosing a plan. Keep it fixed. Plan for two minutes, then shop as usual. Check when all needs are covered. No purchase required."
     },
     "arms": [
       {
