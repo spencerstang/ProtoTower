@@ -31,3 +31,17 @@ test("the two savings plans share one seven-day outcome", async ({ page }) => {
     "Keep your reminder general",
   ]);
 });
+
+test("both grocery plans use one budget check", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Keep today’s online grocery cart within budget/ }).click();
+  await expect(page).toHaveURL(/\/goals\/stay-within-your-grocery-budget$/);
+  await expect(page.getByText("Set a limit before you shop", { exact: true })).toBeVisible();
+  await expect(page.getByText("Today, before trimming the cart", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Compare the first full cart’s item subtotal/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Write an itemized list",
+    "Predict one dollar total",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
