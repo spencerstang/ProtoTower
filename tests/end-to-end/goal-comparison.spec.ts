@@ -45,3 +45,14 @@ test("both grocery plans use one budget check", async ({ page }) => {
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("voice and text share one closeness check", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Feel closer to a friend in five minutes/ }).click();
+  await expect(page).toHaveURL(/\/goals\/feel-closer-to-a-friend$/);
+  await expect(page.getByText("Share one good moment each", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Immediately after today’s five-minute chat/)).toBeVisible();
+  await expect(page.getByText(/Report only Met for a rise of at least 1 point/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText(["Talk by voice", "Text in real time"]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
