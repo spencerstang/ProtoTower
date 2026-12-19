@@ -56,3 +56,17 @@ test("voice and text share one closeness check", async ({ page }) => {
   await expect(page.locator("article h2")).toHaveText(["Talk by voice", "Text in real time"]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both vocabulary schedules share one recall test", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Remember 15 new words in another language/ }).click();
+  await expect(page).toHaveURL(/\/goals\/remember-new-words-in-a-week$/);
+  await expect(page.getByText("Practice the same 20 words", { exact: true })).toBeVisible();
+  await expect(page.getByText("One week from today", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Report only Met for 15–20 or Missed for 0–14/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Practice for 10 minutes on three days",
+    "Practice for 30 minutes in one sitting",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
