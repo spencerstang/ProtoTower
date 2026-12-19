@@ -58,10 +58,22 @@ values
 
 
 set local role anon;
-select is(jsonb_array_length(public.comparison_catalog()),9,'nine active comparisons');
-select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),18,'eighteen paired towers');
+select is(jsonb_array_length(public.comparison_catalog()),10,'ten active comparisons');
+select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),20,'twenty paired towers');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000001',true);
+create temporary table vocabulary_attempts as
+select public.try_comparison(g->>'slug', a->>'slug') as tid, a->>'slug' as arm,
+       g->>'measure' as measure, a->'prior' as prior
+from jsonb_array_elements(public.comparison_catalog()) g, jsonb_array_elements(g->'arms') a
+where g->>'slug'='remember-new-words-in-a-week';
+select is((select count(distinct tid) from vocabulary_attempts),2::bigint,'both vocabulary plans can be started');
+select is(public.my_comparison(tid)->>'measure', measure, 'shared recall check for ' || arm) from vocabulary_attempts;
+select is(prior, 'null'::jsonb, 'no recall success rate inferred for ' || arm) from vocabulary_attempts;
+select ok(public.my_comparison(tid)->>'outcome' is null, 'missing vocabulary check for ' || arm) from vocabulary_attempts;
+select is((select count(distinct p.slug) from public.tower_protocols b join public.protocols p on p.id=b.source_protocol_id
+           where b.tower_id=vocabulary_attempts.tid and b.source_protocol_version=1 and p.slug in ('practice-twenty-new-word-cards',vocabulary_attempts.arm)),
+          2::bigint, 'same foundation plus chosen vocabulary plan for ' || arm) from vocabulary_attempts;
 create temporary table friend_attempts as
 select public.try_comparison(g->>'slug', a->>'slug') as tid, a->>'slug' as arm,
        g->>'measure' as measure, a->'prior' as prior
@@ -110,7 +122,7 @@ select is(public.comparison_protocol_feedback('message-current-friends',4)->>'me
 create temporary table ck as select public.set_new_assistant_permissions(array['read','write'],30)->>'token' as key;
 grant select on ck,attempts to anon;
 set local role anon;
-select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),9,'assistant can discover pairs') from ck;
+select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),10,'assistant can discover pairs') from ck;
 select is(public.assistant_resource(key,'comparison_start','post',null,null,'{"goal":"reach-out-to-an-old-friend","arm":"message-current-friends"}','compare1')->'data'->>'towerId',tid::text,'assistant can try tower') from ck,attempts;
 select is(public.assistant_resource(key,'comparison_result','patch',tid,null,'{"outcome":"met","changed":false}')->'data'->>'outcome','met','assistant can report outcome') from ck,attempts;
 set local role authenticated;
