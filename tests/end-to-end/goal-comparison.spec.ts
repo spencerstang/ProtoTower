@@ -70,3 +70,17 @@ test("both vocabulary schedules share one recall test", async ({ page }) => {
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both bedtime lists share one morning sleep check", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Fall asleep within 20 minutes tonight/ }).click();
+  await expect(page).toHaveURL(/\/goals\/fall-asleep-within-twenty-minutes$/);
+  await expect(page.getByText("Write for five minutes before lights out")).toBeVisible();
+  await expect(page.getByText("Tomorrow morning when you wake up")).toBeVisible();
+  await expect(page.getByText(/Report only Met for 20 minutes or less/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "List tasks still to do",
+    "List tasks already done",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
