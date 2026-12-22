@@ -58,9 +58,23 @@ values
 
 
 set local role anon;
-select is(jsonb_array_length(public.comparison_catalog()),10,'ten active comparisons');
-select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),20,'twenty paired towers');
+select is(jsonb_array_length(public.comparison_catalog()),11,'eleven active comparisons');
+select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),22,'twenty-two paired towers');
 set local role authenticated;
+-- Use the second fixture for this pair to stay within the per-member tower limit.
+select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000002',true);
+create temporary table bedtime_attempts as
+select public.try_comparison(g->>'slug', a->>'slug') as tid, a->>'slug' as arm,
+       g->>'measure' as measure, a->'prior' as prior
+from jsonb_array_elements(public.comparison_catalog()) g, jsonb_array_elements(g->'arms') a
+where g->>'slug'='fall-asleep-within-twenty-minutes';
+select is((select count(distinct tid) from bedtime_attempts),2::bigint,'both bedtime plans can be started');
+select is(public.my_comparison(tid)->>'measure', measure, 'shared sleep check for ' || arm) from bedtime_attempts;
+select is(prior, 'null'::jsonb, 'no sleep success rate inferred for ' || arm) from bedtime_attempts;
+select ok(public.my_comparison(tid)->>'outcome' is null, 'missing bedtime check for ' || arm) from bedtime_attempts;
+select is((select count(distinct p.slug) from public.tower_protocols b join public.protocols p on p.id=b.source_protocol_id
+           where b.tower_id=bedtime_attempts.tid and b.source_protocol_version=1 and p.slug in ('write-for-five-minutes-at-bedtime',bedtime_attempts.arm)),
+          2::bigint, 'same foundation plus chosen bedtime plan for ' || arm) from bedtime_attempts;
 select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000001',true);
 create temporary table vocabulary_attempts as
 select public.try_comparison(g->>'slug', a->>'slug') as tid, a->>'slug' as arm,
@@ -122,7 +136,7 @@ select is(public.comparison_protocol_feedback('message-current-friends',4)->>'me
 create temporary table ck as select public.set_new_assistant_permissions(array['read','write'],30)->>'token' as key;
 grant select on ck,attempts to anon;
 set local role anon;
-select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),10,'assistant can discover pairs') from ck;
+select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),11,'assistant can discover pairs') from ck;
 select is(public.assistant_resource(key,'comparison_start','post',null,null,'{"goal":"reach-out-to-an-old-friend","arm":"message-current-friends"}','compare1')->'data'->>'towerId',tid::text,'assistant can try tower') from ck,attempts;
 select is(public.assistant_resource(key,'comparison_result','patch',tid,null,'{"outcome":"met","changed":false}')->'data'->>'outcome','met','assistant can report outcome') from ck,attempts;
 set local role authenticated;
