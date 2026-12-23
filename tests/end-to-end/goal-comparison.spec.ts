@@ -84,3 +84,17 @@ test("both bedtime lists share one morning sleep check", async ({ page }) => {
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both shopping breaks use the same 24-hour purchase check", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Wait 24 hours before an impulse buy/ }).click();
+  await expect(page).toHaveURL(/\/goals\/wait-a-day-before-an-impulse-buy$/);
+  await expect(page.getByText("Take a three-minute shopping break")).toBeVisible();
+  await expect(page.getByText("24 hours after starting the pause")).toBeVisible();
+  await expect(page.getByText(/Met for no purchase or Missed for any purchase/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "List reasons to buy or wait",
+    "List places from A to Z",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
