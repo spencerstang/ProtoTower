@@ -39,7 +39,7 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "1.20.12",
-    "wrangler": "4.149.0"
+    "@opennextjs/cloudflare": "1.21.2",
+    "wrangler": "4.176.0"
   }
 }
