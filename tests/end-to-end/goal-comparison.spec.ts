@@ -98,3 +98,17 @@ test("both shopping breaks use the same 24-hour purchase check", async ({ page }
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both replies use the same rating from the friend", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Help a friend feel understood today/ }).click();
+  await expect(page).toHaveURL(/\/goals\/help-a-friend-feel-understood$/);
+  await expect(page.getByText("Listen for four minutes")).toBeVisible();
+  await expect(page.getByText("Right after your one-sentence reply today")).toBeVisible();
+  await expect(page.getByText(/Met for 8 to 10 or Missed for 0 to 7/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Sum up their main concern",
+    "Suggest one practical next step",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
