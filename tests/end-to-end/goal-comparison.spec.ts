@@ -112,3 +112,17 @@ test("both replies use the same rating from the friend", async ({ page }) => {
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both vibration settings use the same phone check outcome", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Work for 30 minutes without checking your phone/ }).click();
+  await expect(page).toHaveURL(/\/goals\/work-thirty-minutes-without-checking-your-phone$/);
+  await expect(page.getByText("Set up one 30-minute work session")).toBeVisible();
+  await expect(page.getByText("At the end of today’s 30-minute session")).toBeVisible();
+  await expect(page.getByText(/Met for zero checks or Missed for one or more/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Turn app vibration off",
+    "Turn app vibration on",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
