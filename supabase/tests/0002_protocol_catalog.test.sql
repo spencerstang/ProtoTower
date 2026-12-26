@@ -90,8 +90,8 @@ set local role anon;
 
 select results_eq(
   $$ select count(*)::integer from public.published_protocol_catalog $$,
-  array[49],
-  'anonymous visitors see synthetic fixtures, four original protocols and forty-two active Penny protocols'
+  array[52],
+  'anonymous visitors see synthetic fixtures, four original protocols and forty-five active Penny protocols'
 );
 
 select results_eq(
