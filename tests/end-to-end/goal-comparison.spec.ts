@@ -126,3 +126,17 @@ test("both vibration settings use the same phone check outcome", async ({ page }
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both card sorts use the same verified subscription count", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Find a monthly subscription you missed/ }).click();
+  await expect(page).toHaveURL(/\/goals\/find-a-monthly-subscription-you-missed$/);
+  await expect(page.getByText("Review one card for monthly charges")).toBeVisible();
+  await expect(page.getByText("At the end of today’s 15-minute review")).toBeVisible();
+  await expect(page.getByText(/Met for at least one or Missed for zero/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Sort by merchant name",
+    "Sort by charge amount",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
