@@ -140,3 +140,17 @@ test("both card sorts use the same verified subscription count", async ({ page }
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both walking routes use the same change in tension", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Feel less tense after a 15-minute walk/ }).click();
+  await expect(page).toHaveURL(/\/goals\/feel-less-tense-after-a-short-walk$/);
+  await expect(page.getByText("Take one easy 15-minute walk")).toBeVisible();
+  await expect(page.getByText("Immediately after today’s 15-minute walk")).toBeVisible();
+  await expect(page.getByText(/Met for a drop of 2 or more points/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Walk through a leafy park",
+    "Walk along a neighborhood street",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
