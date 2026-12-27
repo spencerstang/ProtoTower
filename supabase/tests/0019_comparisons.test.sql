@@ -58,11 +58,23 @@ values
 
 
 set local role anon;
-select is(jsonb_array_length(public.comparison_catalog()),15,'fifteen active comparisons');
-select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),30,'thirty paired towers');
+select is(jsonb_array_length(public.comparison_catalog()),16,'sixteen active comparisons');
+select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),32,'thirty-two paired towers');
 set local role authenticated;
 -- Use the second fixture for these pairs to stay within the per-member tower limit.
 select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000002',true);
+create temporary table walk_attempts as
+select public.try_comparison(g->>'slug', a->>'slug') as tid, a->>'slug' as arm,
+       g->>'measure' as measure, a->'prior' as prior
+from jsonb_array_elements(public.comparison_catalog()) g, jsonb_array_elements(g->'arms') a
+where g->>'slug'='feel-less-tense-after-a-short-walk';
+select is((select count(distinct tid) from walk_attempts),2::bigint,'both walk plans can be started');
+select is(public.my_comparison(tid)->>'measure', measure, 'shared walk check outcome for ' || arm) from walk_attempts;
+select is(prior, 'null'::jsonb, 'no success rate inferred for ' || arm) from walk_attempts;
+select ok(public.my_comparison(tid)->>'outcome' is null, 'missing walk check for ' || arm) from walk_attempts;
+select is((select count(distinct p.slug) from public.tower_protocols b join public.protocols p on p.id=b.source_protocol_id
+           where b.tower_id=walk_attempts.tid and b.source_protocol_version=1 and p.slug in ('take-one-easy-fifteen-minute-walk',walk_attempts.arm)),
+          2::bigint, 'same foundation plus chosen walk plan for ' || arm) from walk_attempts;
 create temporary table subscription_attempts as
 select public.try_comparison(g->>'slug', a->>'slug') as tid, a->>'slug' as arm,
        g->>'measure' as measure, a->'prior' as prior
@@ -184,7 +196,7 @@ select is(public.comparison_protocol_feedback('message-current-friends',4)->>'me
 create temporary table ck as select public.set_new_assistant_permissions(array['read','write'],30)->>'token' as key;
 grant select on ck,attempts to anon;
 set local role anon;
-select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),15,'assistant can discover pairs') from ck;
+select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),16,'assistant can discover pairs') from ck;
 select is(public.assistant_resource(key,'comparison_start','post',null,null,'{"goal":"reach-out-to-an-old-friend","arm":"message-current-friends"}','compare1')->'data'->>'towerId',tid::text,'assistant can try tower') from ck,attempts;
 select is(public.assistant_resource(key,'comparison_result','patch',tid,null,'{"outcome":"met","changed":false}')->'data'->>'outcome','met','assistant can report outcome') from ck,attempts;
 set local role authenticated;
