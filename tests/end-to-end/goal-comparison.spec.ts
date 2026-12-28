@@ -154,3 +154,17 @@ test("both walking routes use the same change in tension", async ({ page }) => {
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both first conversations use the same interest rating", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Meet someone you’d like to talk to again/ }).click();
+  await expect(page).toHaveURL(/\/goals\/meet-someone-you-would-talk-to-again$/);
+  await expect(page.getByText("Take turns sharing a favorite activity")).toBeVisible();
+  await expect(page.getByText("Immediately after today’s 10-minute conversation")).toBeVisible();
+  await expect(page.getByText(/Met for 8 to 10 or Missed for 0 to 7/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Ask what the activity involves",
+    "Ask why the activity matters",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});

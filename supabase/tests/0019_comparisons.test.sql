@@ -52,16 +52,44 @@ values
     '',
     '',
     ''
+  ),
+  (
+    '00000000-0000-0000-0000-000000000000',
+    '35000000-0000-4000-8000-000000000003',
+    'authenticated',
+    'authenticated',
+    'capacity-gamma@example.test',
+    '',
+    now(),
+    '{"provider":"email","providers":["email"]}',
+    '{}',
+    now(),
+    now(),
+    '',
+    '',
+    '',
+    ''
   );
 
-
-
-
 set local role anon;
-select is(jsonb_array_length(public.comparison_catalog()),16,'sixteen active comparisons');
-select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),32,'thirty-two paired towers');
+select is(jsonb_array_length(public.comparison_catalog()),17,'seventeen active comparisons');
+select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),34,'thirty-four paired towers');
 set local role authenticated;
--- Use the second fixture for these pairs to stay within the per-member tower limit.
+-- Start new pairs on a third fixture to stay within the per-member tower limit.
+select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000003',true);
+create temporary table conversation_attempts as
+select public.try_comparison(g->>'slug', a->>'slug') as tid, a->>'slug' as arm,
+       g->>'measure' as measure, a->'prior' as prior
+from jsonb_array_elements(public.comparison_catalog()) g, jsonb_array_elements(g->'arms') a
+where g->>'slug'='meet-someone-you-would-talk-to-again';
+select is((select count(distinct tid) from conversation_attempts),2::bigint,'both conversation plans can be started');
+select is(public.my_comparison(tid)->>'measure', measure, 'shared conversation check outcome for ' || arm) from conversation_attempts;
+select is(prior, 'null'::jsonb, 'no success rate inferred for ' || arm) from conversation_attempts;
+select ok(public.my_comparison(tid)->>'outcome' is null, 'missing conversation check for ' || arm) from conversation_attempts;
+select is((select count(distinct p.slug) from public.tower_protocols b join public.protocols p on p.id=b.source_protocol_id
+           where b.tower_id=conversation_attempts.tid and b.source_protocol_version=1 and p.slug in ('take-turns-sharing-a-favorite-activity',conversation_attempts.arm)),
+          2::bigint, 'same foundation plus chosen conversation plan for ' || arm) from conversation_attempts;
+
 select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000002',true);
 create temporary table walk_attempts as
 select public.try_comparison(g->>'slug', a->>'slug') as tid, a->>'slug' as arm,
@@ -196,7 +224,7 @@ select is(public.comparison_protocol_feedback('message-current-friends',4)->>'me
 create temporary table ck as select public.set_new_assistant_permissions(array['read','write'],30)->>'token' as key;
 grant select on ck,attempts to anon;
 set local role anon;
-select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),16,'assistant can discover pairs') from ck;
+select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),17,'assistant can discover pairs') from ck;
 select is(public.assistant_resource(key,'comparison_start','post',null,null,'{"goal":"reach-out-to-an-old-friend","arm":"message-current-friends"}','compare1')->'data'->>'towerId',tid::text,'assistant can try tower') from ck,attempts;
 select is(public.assistant_resource(key,'comparison_result','patch',tid,null,'{"outcome":"met","changed":false}')->'data'->>'outcome','met','assistant can report outcome') from ck,attempts;
 set local role authenticated;
