@@ -168,3 +168,17 @@ test("both first conversations use the same interest rating", async ({ page }) =
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both rehearsals share one next-day speaking test", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Give a two-minute talk without notes/ }).click();
+  await expect(page).toHaveURL(/\/goals\/give-a-short-talk-without-notes$/);
+  await expect(page.getByText("Rehearse the same five points twice")).toBeVisible();
+  await expect(page.getByText("24 hours after practice")).toBeVisible();
+  await expect(page.getByText(/Met for all five or Missed for 0 to 4/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Keep your notes in sight",
+    "Cover your notes",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
