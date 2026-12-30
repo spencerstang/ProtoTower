@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { WearableReview } from "@/components/wearable-review";
 import { ComparisonReport } from "@/components/comparison-report";
 import { TowerPublicationPanel } from "@/components/tower-publication-panel";
 import { LibraryBlockNoteForm } from "@/components/library-block-note-form";
@@ -232,6 +234,9 @@ export default async function TowerDetailPage(props: {
           </form>
         </div>
 
+        <Suspense fallback={null}>
+          <WearableReview tower={tower} />
+        </Suspense>
         {status && status in statusMessages ? (
           <p className="notice" role="status">
             {statusMessages[status as keyof typeof statusMessages]}

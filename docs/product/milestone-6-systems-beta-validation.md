@@ -1,5 +1,7 @@
 # Milestone 6: systems beta validation
 
+**Private pilot amendment (December 30).** The owner approved a single-account, 30-day WHOOP sleep and recovery pilot. Only the member can authorize access and view readings. Agent access and group learning exclude this data. The [pilot runbook](../operations/whoop-pilot.md) covers enrollment, privacy and rollback.
+
 **Agent access amendment (November 25).** The owner has superseded the original single-Tower, mandatory-proposal scope below. One approved agent connection covers all of the owner’s current and future Towers. Each user-facing operation should gain an equivalent agent operation with the same ownership and confirmation rules. Direct routine writes and optional draft review are supported by design. See the [current coverage table](../architecture/agent-access-and-group-learning.md#account-wide-agent-parity-november-25-product-decision).
 
 Status: Accepted by the owner on 2026-08-28; implementation remains subject to the
@@ -145,7 +147,7 @@ review, agent use, and willingness to pay. Shipping the features alone is not su
 - Advertising, sale of data, affiliate recommendations, donations, marketplace
   commissions, creator payouts, public profiles, social discovery, or collaboration
 - Public user-authored protocol publishing, ratings, comments, or moderation at scale
-- Native mobile applications, wearable integrations, bank integrations, calendar
+- Native mobile applications, wearable integrations beyond the private WHOOP pilot, bank integrations, calendar
   integrations, reminders, push notifications, or background location
 - Streaks, universal scores, leaderboards, gamified currencies, or engagement pressure
 - Autonomous agent writes, broad account access, agent-to-agent sharing, third-party
