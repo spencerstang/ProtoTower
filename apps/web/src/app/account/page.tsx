@@ -1,3 +1,4 @@
+import { pilotSession } from "@/lib/whoop/session";
 import Link from "next/link";
 import { savePseudonym } from "@/app/account/actions";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -16,6 +17,7 @@ export default async function AccountPage(props: {
   if (principal.status === "available" && principal.principal.kind === "anonymous") {
     redirect(signInPath("/account"));
   }
+  const pilot = principal.status === "available" ? await pilotSession() : null;
   const result =
     principal.status === "available"
       ? await (await createServerAccountProfileRepository()).get()
@@ -30,6 +32,14 @@ export default async function AccountPage(props: {
         <Link href="/account/assistant">Connect my assistant</Link>
         {" · "}
         <Link href="/account/invitations">Shared with you</Link>
+        {pilot && (
+          <>
+            {" · "}
+            <Link prefetch={false} href="/account/whoop">
+              {pilot.connection ? "Manage WHOOP" : "Connect WHOOP"}
+            </Link>
+          </>
+        )}
         <p>
           Choose a pseudonym for your account. You can display it on a public tower when you
           publish.

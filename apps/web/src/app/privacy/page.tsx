@@ -47,6 +47,17 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
+          <h2>Optional WHOOP pilot</h2>
+          <p>
+            With permission, ProtoTower reads sleep and recovery for a private 30-day review and a
+            14-day baseline. We process readings on demand without saving them to our database or
+            sharing them with other users, assistants or analytics. We keep encrypted credentials,
+            dates and tower selections until disconnection, pilot cleanup or account deletion.
+            Disconnect under Account to clear these and request revocation. You can also revoke
+            access in WHOOP. Manual entries remain separate.
+          </p>
+        </section>
+        <section>
           <h2>Why and where</h2>
           <p>
             We use this information to run ProtoTower and secure your account. Cloudflare hosts the

@@ -115,3 +115,10 @@ Towers have one primary group: Health, Relationships, Money, or Skills. Owners c
 The goals page offers six editable private setups for weight, diabetes and sleep apnea. Each pair shares one protocol and identical measures. Medication tracking is for existing prescriptions only. No new database access, public results or treatment recommendations. Verify each setup after sign-in, including decimal lab fields. Roll back by reverting this release and redeploying. Saved towers remain intact.
 
 The public [Our Approach](apps/web/src/app/our-approach/page.tsx) footer link opens the ProtoTower charter. Its randomized experiments are proposals. The page collects no responses.
+
+### Private wearable trial
+
+The [single-account WHOOP pilot](docs/operations/whoop-pilot.md) defaults off.
+An enrolled member can authorize sleep and recovery in Account, select measurements
+for each tower, and compare a rolling week with the preceding 14-night baseline.
+Readings load when viewing a tower. Manual check-ins remain independent.

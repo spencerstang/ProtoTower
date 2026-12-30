@@ -580,3 +580,4 @@ export const assistantTowerList = z.object({
     z.object({ towerId: z.uuid(), goal: z.string(), revision: z.int().nonnegative() }),
   ),
 });
+export * from "./daily-review";

@@ -599,6 +599,12 @@ export type Database = {
       }
     }
     Functions: {
+      claim_wearable_trial: { Args: { expected: string }; Returns: string }
+      finish_wearable_trial: { Args: { expected: string; sealed: string }; Returns: boolean }
+      read_wearable_trial: {
+        Args: Record<PropertyKey, never>
+        Returns: { envelope: string; version: string }[]
+      }
       manage_tower_assistant: {
         Args: { tid?: string; operation: string; proposal?: string }
         Returns: Json
