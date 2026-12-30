@@ -182,3 +182,17 @@ test("both rehearsals share one next-day speaking test", async ({ page }) => {
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both card forecasts use one absolute dollar gap", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Predict a week of card spending within \$25/ }).click();
+  await expect(page).toHaveURL(/\/goals\/predict-a-week-of-card-spending$/);
+  await expect(page.getByText("Make one forecast for one card")).toBeVisible();
+  await expect(page.getByText("After seven full days starting tomorrow")).toBeVisible();
+  await expect(page.getByText(/Met for \$25 or less or Missed for more/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Think about what will stay the same",
+    "Think about what might change",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});

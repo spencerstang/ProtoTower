@@ -72,11 +72,24 @@ values
   );
 
 set local role anon;
-select is(jsonb_array_length(public.comparison_catalog()),18,'eighteen active comparisons');
-select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),36,'thirty-six paired towers');
+select is(jsonb_array_length(public.comparison_catalog()),19,'nineteen active comparisons');
+select is((select sum(jsonb_array_length(g->'arms'))::int from jsonb_array_elements(public.comparison_catalog()) g),38,'thirty-eight paired towers');
 set local role authenticated;
 -- Start new pairs on a third fixture to stay within the per-member tower limit.
 select set_config('request.jwt.claim.sub','35000000-0000-4000-8000-000000000003',true);
+create temporary table forecast_attempts as
+select public.try_comparison(g->>'slug', a->>'slug') as tid, a->>'slug' as arm,
+       g->>'measure' as measure, a->'prior' as prior
+from jsonb_array_elements(public.comparison_catalog()) g, jsonb_array_elements(g->'arms') a
+where g->>'slug'='predict-a-week-of-card-spending';
+select is((select count(distinct tid) from forecast_attempts),2::bigint,'both forecast plans can be started');
+select is(public.my_comparison(tid)->>'measure', measure, 'shared forecast check outcome for ' || arm) from forecast_attempts;
+select is(prior, 'null'::jsonb, 'no success rate inferred for ' || arm) from forecast_attempts;
+select ok(public.my_comparison(tid)->>'outcome' is null, 'missing forecast check for ' || arm) from forecast_attempts;
+select is((select count(distinct p.slug) from public.tower_protocols b join public.protocols p on p.id=b.source_protocol_id
+           where b.tower_id=forecast_attempts.tid and b.source_protocol_version=1 and p.slug in ('make-a-seven-day-card-forecast',forecast_attempts.arm)),
+          2::bigint, 'same foundation plus chosen forecast plan for ' || arm) from forecast_attempts;
+
 create temporary table talk_attempts as
 select public.try_comparison(g->>'slug', a->>'slug') as tid, a->>'slug' as arm,
        g->>'measure' as measure, a->'prior' as prior
@@ -237,7 +250,7 @@ select is(public.comparison_protocol_feedback('message-current-friends',4)->>'me
 create temporary table ck as select public.set_new_assistant_permissions(array['read','write'],30)->>'token' as key;
 grant select on ck,attempts to anon;
 set local role anon;
-select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),18,'assistant can discover pairs') from ck;
+select is(jsonb_array_length(public.assistant_resource(key,'comparisons','get',null,null,'{}')->'data'),19,'assistant can discover pairs') from ck;
 select is(public.assistant_resource(key,'comparison_start','post',null,null,'{"goal":"reach-out-to-an-old-friend","arm":"message-current-friends"}','compare1')->'data'->>'towerId',tid::text,'assistant can try tower') from ck,attempts;
 select is(public.assistant_resource(key,'comparison_result','patch',tid,null,'{"outcome":"met","changed":false}')->'data'->>'outcome','met','assistant can report outcome') from ck,attempts;
 set local role authenticated;
