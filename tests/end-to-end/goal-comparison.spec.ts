@@ -196,3 +196,17 @@ test("both card forecasts use one absolute dollar gap", async ({ page }) => {
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both soups share the same hunger check", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Feel less hungry after a bowl of soup/ }).click();
+  await expect(page).toHaveURL(/\/goals\/ease-lunchtime-hunger-with-soup$/);
+  await expect(page.getByText("Start lunch with 300 g of vegetable soup")).toBeVisible();
+  await expect(page.getByText("15 minutes after the first spoonful")).toBeVisible();
+  await expect(page.getByText(/Met for a drop of 2 or more points/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Keep the vegetables in pieces",
+    "Blend the soup until smooth",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
