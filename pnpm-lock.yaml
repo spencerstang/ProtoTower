@@ -14,7 +14,7 @@ overrides:
   brace-expansion@1.1.16: 1.1.21
   brace-expansion@5.0.8: 5.0.12
   cross-spawn@7.0.6: 7.1.1
-  ws@8.21.0: 8.23.0
+  ws@8.21.0: 8.23.4
   glob@10.3.3: 10.5.0
   nanoid: 3.3.18
   postcss: 8.5.23
@@ -3712,8 +3712,8 @@ packages:
     resolution: {integrity: sha512-+QU2zd6OTD8XWIJCbffaiQeH9U73qIqafo1x6V1snCWYGJf6cVE0cDR4D8xRzcEnfI21IFrUPzPGtcPf8AC+Rw==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
 
-  ws@8.23.0:
-    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -6891,7 +6891,7 @@ snapshots:
       sharp: 0.35.5(@types/node@22.20.1)
       undici: 7.30.2
       workerd: 1.20261006.1
-      ws: 8.23.0
+      ws: 8.23.4
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -7816,7 +7816,7 @@ snapshots:
       imurmurhash: 0.1.4
       signal-exit: 4.1.0
 
-  ws@8.23.0: {}
+  ws@8.23.4: {}
 
   y18n@5.0.8: {}
 
