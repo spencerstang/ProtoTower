@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <title>ProtoTower</title>
+  <defs>
+    <linearGradient id="violet" x2="0.35" y2="1">
+      <stop stop-color="#7050ce"/>
+      <stop offset="1" stop-color="#40267f"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="23" fill="url(#violet)"/>
+  <path fill="#fff" d="M48 12 84 27 48 42 12 27Z"/>
+  <path fill="#eee7ff" d="M12 34 48 49V63L12 48Z"/>
+  <path fill="#d6bbff" d="M48 49 84 34V48L48 63Z"/>
+  <path fill="#ddc4ff" d="M12 55 48 70V84L12 69Z"/>
+  <path fill="#b598ff" d="M48 70 84 55V69L48 84Z"/>
+</svg>

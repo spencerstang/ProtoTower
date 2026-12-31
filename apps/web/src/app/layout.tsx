@@ -10,6 +10,13 @@ export const metadata: Metadata = {
     default: "ProtoTower",
     template: "%s · ProtoTower",
   },
+  icons: {
+    icon: [
+      { url: "/favicon.png", type: "image/png", sizes: "96x96" },
+      { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: { url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" },
+  },
   description: "Stack two or more protocols around one goal and track what changes.",
 };
 

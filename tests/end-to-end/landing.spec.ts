@@ -117,3 +117,26 @@ test("visitors can read the charter from the footer on a phone", async ({ page }
   ).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test("the homepage advertises public, decodable tower icons", async ({ page, request }) => {
+  await page.goto("/");
+  for (const [rel, href, size] of [
+    ["icon", "/favicon.png", 96],
+    ["icon", "/favicon.svg", 96],
+    ["apple-touch-icon", "/apple-touch-icon.png", 180],
+  ] as const) {
+    const link = page.locator(`head link[rel="${rel}"][href="${href}"]`);
+    await expect(link).toHaveAttribute("sizes", href.endsWith(".svg") ? "any" : `${size}x${size}`);
+    const dimensions = await page.evaluate(async (url) => {
+      const icon = new Image();
+      icon.src = url;
+      await icon.decode();
+      return [icon.naturalWidth, icon.naturalHeight];
+    }, href);
+    expect(dimensions).toEqual([size, size]);
+  }
+
+  const fallback = await request.get("/favicon.ico");
+  expect(fallback.status()).toBe(200);
+  expect(fallback.headers()["content-type"]).toMatch(/^image\/(x-icon|vnd.microsoft.icon)/u);
+});
