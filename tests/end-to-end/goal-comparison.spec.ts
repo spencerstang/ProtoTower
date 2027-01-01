@@ -210,3 +210,17 @@ test("both soups share the same hunger check", async ({ page }) => {
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both virtual dates use the same joint enjoyment check", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Have a 12-minute date you both enjoy/ }).click();
+  await expect(page).toHaveURL(/\/goals\/enjoy-a-short-date-at-home$/);
+  await expect(page.getByText("Take a virtual walk together")).toBeVisible();
+  await expect(page.getByText("Right after the 12-minute date")).toBeVisible();
+  await expect(page.getByText(/Met if both score 8 or higher and Missed otherwise/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Replay the same street",
+    "Explore a different street",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
