@@ -224,3 +224,17 @@ test("both virtual dates use the same joint enjoyment check", async ({ page }) =
   ]);
   await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
 });
+
+test("both reading plans count the same seven evenings", async ({ page }) => {
+  await page.goto("/goals");
+  await page.getByRole("link", { name: /Read for 10 minutes on five/ }).click();
+  await expect(page).toHaveURL(/\/goals\/read-on-five-days-this-week$/);
+  await expect(page.getByText("Set aside 10 minutes to read")).toBeVisible();
+  await expect(page.getByText("After the seventh evening")).toBeVisible();
+  await expect(page.getByText(/Met for 5 to 7 days or Missed for 0 to 4/)).toHaveCount(1);
+  await expect(page.locator("article h2")).toHaveText([
+    "Start at a set time",
+    "Start after a daily routine",
+  ]);
+  await expect(page.getByText("The study gives no success rate for this target.")).toHaveCount(2);
+});
